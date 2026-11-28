@@ -1,0 +1,17 @@
+<!doctype html><html><head><meta charset="utf-8"><script src="mermaid.min.js"></script></head>
+<body><div id="zona"></div><script>
+const DIAGS = ["graph TD\n    A[Anodo] --> B[Diodo] --> C[P\u00e1nico]\n    B --> D[Corriente]\n    D --> E[Tensi\u00f3n de cutoff]\n    E --> F[Tensi\u00f3n de cutoff alcanzada]\n    F --> G[Corriente bloqueada]\n    G --> H[Tensi\u00f3n de \u00e1nodo y p\u00e1nico constante]", "graph TD\n    A[Anodo] --> P[Pino] --> B[Base]", "flowchart LR\n    simple con valores (R1 1k, C1 100 uF)", "flowchart LR\n    A[\"5 V\"] --> B[\"220 ohm\"] --> C[\"LED\"]", "flowchart LR\n    A[5V] --> B[220\\Omega] --> C[LED]", "flowchart LR\n    A[5 V] --> B[2 V] --> C[220 ohm] --> D[LED]", "flowchart LR\n AC[\"12 V AC\"] --> C1[\"C 0.33 uF\"]\n C1 --> REG[\"7805\"]\n REG --> OUT[\"5 V\"]\n OUT --> C2[\"C 0.1 uF\"]\n C2 --> LED[\"LED rojo Vf 2 V\"]\n LED --> GND[\"GND\"]", "mindmap\n  root((Fuente regulada de 5 V))\n    subgraph Fuente\n      12 V AC\n      C 0.33 uF\n      7805\n      C 0.1 uF\n    end\n    subgraph LED\n      LED rojo Vf 2 V\n      GND\n    end", "flowchart LR\n    AC[\"12 V AC\"] --> B[\"Puente 4x 1N4007\"]\n    B --> VDC[\"+Vdc 17 V\"]\n    VDC --> C[\"C 1000 uF\"]\n    C --> REG[\"7805\"]\n    REG --> OUT[\"5 V\"]\n    OUT --> C2[\"C 0.1 uF\"]\n    OUT --> RL[\"R 220 ohm\"]\n    RL --> LED[\"LED rojo\"]\n    LED --> GND[\"GND\"]\n    REG --> GND\n    C2 --> LOAD[\"Carga\"]\n    LOAD --> GND", "flowchart LR\n    AC[\"12 V AC\"] --> B[\"Puente 4x 1N4007\"]\n    B --> VDC[\"+Vdc 17 V\"]\n    VDC --> C[\"C 1000 uF\"]\n    C --> REG[\"7805\"]\n    REG --> OUT[\"5 V\"]\n    OUT --> C2[\"C 0.1 uF\"]\n    OUT --> RL[\"R 220 ohm\"]\n    RL --> LED[\"LED rojo\"]\n    LED --> GND[\"GND\"]\n    REG --> GND\n    C2 --> LOAD[\"Carga\"]\n    LOAD --> GND", "mindmap\n  root((Fuente Regulada de 5 V a partir de 12 V AC))\n    child((Circuito))\n      child((AC 12 V))\n      child((7805))\n      child((C2))\n      child((LED))\n    child((Potencia))\n      child((LED))\n      child((Resistencia))", "flowchart LR\n    AC[\"12 V AC\"] --> B[\"Puente 4x 1N4007\"]\n    B --> VDC[\"+Vdc 17 V\"]\n    VDC --> C[\"C 1000 uF\"]\n    C --> REG[\"7805\"]\n    REG --> OUT[\"5 V\"]\n    OUT --> C2[\"C 0.1 uF\"]\n    OUT --> RL[\"R 220 ohm\"]\n    RL --> LED[\"LED rojo\"]\n    LED --> GND[\"GND\"]\n    REG --> GND\n    C2 --> LOAD[\"Carga\"]\n    LOAD --> GND", "flowchart LR\n    AC[\"12 V AC\"] --> B[\"Puente 4x 1N4007\"]\n    B --> VDC[\"+Vdc 17 V\"]\n    VDC --> C[\"C 1000 uF\"]\n    C --> REG[\"7805\"]\n    REG --> OUT[\"5 V\"]\n    OUT --> C2[\"C 0.1 uF\"]\n    OUT --> RL[\"R 220 ohm\"]\n    RL --> LED[\"LED rojo\"]\n    LED --> GND[\"GND\"]\n    REG --> GND\n    C2 --> LOAD[\"Carga\"]\n    LOAD --> GND", "mindmap\n  root((Fuente 5 V con LED))\n    12 V AC\n    Puente 4x 1N4007\n    +Vdc 17 V\n    C 1000 uF\n    7805\n    5 V\n    C 0.1 uF\n    R 220 ohm"];
+mermaid.initialize({startOnLoad:false, theme:'base', securityLevel:'strict'});
+(async () => {
+  const tiempos=[];
+  for (let i=0;i<DIAGS.length;i++){
+    const d=document.createElement('div'); d.className='mermaid'; document.getElementById('zona').appendChild(d);
+    const t0=performance.now();
+    try { const r=await mermaid.render('sv_'+i, DIAGS[i]); d.innerHTML=r.svg; }
+    catch(e){ d.textContent='ERROR'; }
+    tiempos.push(Math.round(performance.now()-t0));
+  }
+  const total=tiempos.reduce((a,b)=>a+b,0);
+  window.resultado={cantidad:tiempos.length, tiempos, total};
+})();
+</script></body></html>

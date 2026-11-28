@@ -1,0 +1,2563 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; user-select: none; }
+  body { margin: 0; padding: 18px; height: 100vh; background: #EFE9DF; display: flex; gap: 18px; color: #3E362E; }
+  .panel { background: #F7F3EB; border-radius: 32px; padding: 18px; display: flex; flex-direction: column; box-shadow: 12px 12px 24px rgba(166,155,138,.45), -8px -8px 20px rgba(255,255,255,.9), inset 4px 4px 8px rgba(255,255,255,.8); }
+  .izq { width: 320px; } .der { flex: 1; }
+  .perfil-card { background: #EFE8DC; border-radius: 24px; padding: 12px; margin-bottom: 10px; box-shadow: inset 4px 4px 8px rgba(173,162,144,.4), inset -4px -4px 8px rgba(255,255,255,.85); }
+  .perfil-top { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+  .medallon { width: 82px; height: 82px; border-radius: 50%; background: linear-gradient(145deg, #F4A261, #E78A3E); padding: 6px; cursor: grab; flex-shrink: 0; box-shadow: 6px 6px 14px rgba(166,155,138,.55), -4px -4px 10px rgba(255,255,255,.9), inset 3px 3px 6px rgba(255,255,255,.65); }
+  .medallon:active { cursor: grabbing; }
+  .medallon-interno { width: 100%; height: 100%; border-radius: 50%; background: #EAE3D5; overflow: hidden; position: relative; display: flex; align-items: center; justify-content: center; box-shadow: inset 4px 4px 8px rgba(0,0,0,.25); font-size: 12px; font-weight: 800; color: #6E6052; }
+  .medallon-interno img { width: 100%; height: 100%; object-fit: cover; transform-origin: center; pointer-events: none; }
+  h2 { margin: 0 0 4px 0; font-size: 14px; color: #5C5044; text-transform: uppercase; }
+  .db-lbl { font-size: 11px; font-weight: 700; color: #7A6B5C; margin-bottom: 6px; }
+  .mini-btns { display: flex; gap: 6px; }
+  .btn-mini { border: none; cursor: pointer; padding: 5px 9px; border-radius: 14px; font-size: 11px; font-weight: 800; color: #3A322A; background: linear-gradient(145deg, #FFE082, #F5C94C); box-shadow: 3px 3px 6px rgba(166,155,138,.4); }
+  .controles-foto { display: flex; flex-direction: column; gap: 4px; }
+  .fila-slider { display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; color: #6E6052; }
+  .fila-slider span { width: 42px; }
+  .fila-slider input[type=range] { flex: 1; accent-color: #E78A3E; cursor: pointer; margin: 0; padding: 0; height: 6px; }
+  .qoder-box { background: #E8E0D2; border-radius: 18px; padding: 8px 12px; margin-bottom: 10px; font-size: 11px; font-weight: 700; color: #5C5044; box-shadow: inset 3px 3px 6px rgba(173,162,144,.4); }
+  .qoder-box select { width: 100%; margin-top: 4px; border: none; outline: none; border-radius: 12px; padding: 6px 8px; background: #F9F6F0; color: #3E362E; font-weight: 700; font-size: 11px; cursor: pointer; }
+  .hundido { background: #EAE3D5; border-radius: 22px; padding: 12px; overflow-y: auto; user-select: text; box-shadow: inset 6px 6px 12px rgba(173,162,144,.5), inset -6px -6px 12px rgba(255,255,255,.85); }
+  #lista { flex: 1; margin-bottom: 10px; }
+  .item { background: #F9F6F0; padding: 9px 12px; margin-bottom: 8px; border-radius: 16px; font-size: 12px; font-weight: 600; cursor: pointer; box-shadow: 4px 4px 8px rgba(173,162,144,.35); }
+  .esp-bar { display: flex; gap: 8px; margin-bottom: 12px; }
+  .btn-esp { flex: 1; border: none; cursor: pointer; padding: 10px 6px; border-radius: 18px; font-size: 12px; font-weight: 800; color: #4A4036; background: #E6DFD1; box-shadow: 4px 4px 8px rgba(166,155,138,.4); }
+  .btn-esp.activo { background: linear-gradient(145deg, #F4A261, #E78A3E); color: #FFF; box-shadow: inset 3px 3px 6px rgba(163,84,22,.45); }
+  #chat { flex: 1; margin-bottom: 10px; line-height: 1.5; font-size: 14px; }
+  .msg { background: #FBF9F5; padding: 12px 16px; border-radius: 20px; margin-bottom: 12px; box-shadow: 4px 4px 10px rgba(173,162,144,.25); }
+  .rem { font-weight: 800; font-size: 12px; color: #6E6052; margin-bottom: 4px; }
+  
+  /* Markdown y Codigo */
+  .msg-cuerpo { line-height: 1.6; user-select: text; font-size: 13.5px; }
+  .msg-cuerpo h2, .msg-cuerpo h3, .msg-cuerpo h4 { margin: 12px 0 6px 0; color: #4A3E31; text-transform: none; }
+  .msg-cuerpo h2 { font-size: 15px; border-bottom: 1px solid rgba(0,0,0,.08); padding-bottom: 4px; }
+  .msg-cuerpo h3 { font-size: 14px; }
+  .msg-cuerpo h4 { font-size: 13px; }
+  .msg-cuerpo ul, .msg-cuerpo ol { margin: 6px 0 10px 22px; padding: 0; }
+  .msg-cuerpo li { margin-bottom: 4px; }
+  .msg-cuerpo blockquote { margin: 8px 0; padding: 6px 14px; border-left: 3px solid #E78A3E; background: rgba(231,138,62,.08); border-radius: 4px; font-style: italic; color: #5C5044; }
+  .msg-cuerpo a { color: #D97724; font-weight: 700; text-decoration: none; }
+  .msg-cuerpo a:hover { text-decoration: underline; }
+  .inline-code { background: #E4DBD0; padding: 2px 6px; border-radius: 6px; font-family: Consolas, 'Fira Code', monospace; font-size: 12px; color: #8F3B1B; font-weight: 600; }
+  .code-container { background: #2B2621; border-radius: 14px; margin: 10px 0; overflow: hidden; box-shadow: 3px 3px 10px rgba(0,0,0,.25); }
+  .code-header { background: #1F1B17; padding: 6px 12px; display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-family: Consolas, monospace; color: #D5C7B7; }
+  .code-lang { font-weight: 700; text-transform: lowercase; }
+  .btn-copy { background: #3C342C; color: #EFE8DC; border: none; cursor: pointer; padding: 3px 8px; border-radius: 8px; font-size: 10px; font-weight: 700; }
+  .btn-copy:hover { background: #52473D; }
+  .btn-copy:active { transform: scale(.95); }
+  .code-block { margin: 0; padding: 12px; overflow-x: auto; font-family: Consolas, 'Courier New', monospace; font-size: 12px; line-height: 1.45; color: #F0ECE1; }
+  .code-block code { font-family: inherit; }
+  .md-table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 12px; }
+  .md-table th, .md-table td { border: 1px solid #D6CCBE; padding: 6px 10px; text-align: left; }
+  .md-table th { background: #E8E0D2; font-weight: 700; color: #4A4036; }
+  .md-table tr:nth-child(even) { background: rgba(0,0,0,.02); }
+  .cursor-stream { display: inline-block; animation: blink-cursor .75s infinite; color: #E78A3E; font-weight: 900; margin-left: 2px; }
+  @keyframes blink-cursor { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+  .kwd { color: #F4A261; font-weight: bold; }
+  .str { color: #A8D5BA; }
+  .cmt { color: #8F867B; font-style: italic; }
+  .num { color: #E9C46A; }
+  .bool { color: #E76F51; font-weight: bold; }
+  .btn-audio { background: linear-gradient(145deg, #E9E2D4, #D8CEBC); border: none; cursor: pointer; padding: 5px 9px; border-radius: 12px; font-size: 11px; font-weight: 800; color: #3A322A; box-shadow: 2px 2px 5px rgba(0,0,0,.15); }
+  .btn-audio:hover { background: #DFD5C3; }
+  .btn-audio.activo { background: #F4A261; color: #FFF; }
+  
+  .caja-img { margin-top: 10px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+  .img-doc { max-width: 280px; max-height: 210px; border-radius: 16px; cursor: zoom-in; box-shadow: 4px 4px 10px rgba(0,0,0,.18); }
+  .estado-bar { display: flex; align-items: center; gap: 10px; background: #E8E0D2; padding: 8px 14px; border-radius: 16px; margin-bottom: 10px; font-size: 12px; font-weight: 700; color: #5C5044; box-shadow: inset 3px 3px 6px rgba(173,162,144,.45); }
+  .luz { width: 11px; height: 11px; border-radius: 50%; background: #92D6BD; box-shadow: 0 0 6px #92D6BD; flex-shrink: 0; }
+  .luz.trabajando { background: #F4A261; box-shadow: 0 0 8px #F4A261; animation: latido .9s infinite alternate; }
+  @keyframes latido { from { transform: scale(.85); opacity: .6; } to { transform: scale(1.2); opacity: 1; } }
+  input[type=text] { width: 100%; border: none; outline: none; background: #EAE3D5; padding: 13px 18px; border-radius: 22px; font-size: 14px; color: #3E362E; margin-bottom: 12px; box-shadow: inset 5px 5px 10px rgba(173,162,144,.55); }
+  .fila { display: flex; gap: 10px; }
+  .btn { flex: 1; border: none; cursor: pointer; padding: 12px; border-radius: 22px; font-size: 13px; font-weight: 800; color: #3A322A; transition: background .15s; }
+  .btn:active { transform: scale(.95) translateY(2px); }
+  .btn:disabled { opacity: .55; cursor: wait; }
+  .celeste { background: linear-gradient(145deg, #9AD4EE, #7EC0DF); }
+  .amarillo { background: linear-gradient(145deg, #FFE082, #F5C94C); }
+  .menta { background: linear-gradient(145deg, #B5EBD7, #92D6BD); }
+  .lila { background: linear-gradient(145deg, #D7C4F0, #BFA4E3); }
+  .rojo { background: linear-gradient(145deg, #F8B4B4, #E57373); color: #FFF; }
+  #visor-modal { display: none; position: fixed; inset: 0; background: rgba(30,25,20,.82); align-items: center; justify-content: center; z-index: 999; cursor: zoom-out; }
+  #visor-modal img { max-width: 88vw; max-height: 88vh; border-radius: 24px; }
+  .bib-box { background: #E8E0D2; border-radius: 18px; padding: 10px 12px; margin-bottom: 10px; box-shadow: inset 3px 3px 6px rgba(173,162,144,.4); }
+  .bib-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 11px; font-weight: 800; color: #5C5044; margin-bottom: 6px; }
+  #bib-stats { font-size: 10px; font-weight: 700; color: #7A6B5C; text-align: right; }
+  .bib-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 6px; }
+  .btn-bib { border: none; cursor: pointer; padding: 6px 8px; border-radius: 14px; font-size: 11px; font-weight: 800; color: #3A322A; background: linear-gradient(145deg, #E9E2D4, #D8CEBC); box-shadow: 3px 3px 6px rgba(166,155,138,.35); }
+  .btn-bib:active { transform: scale(.96); }
+  .fila-url { display: flex; gap: 6px; }
+  .fila-url input[type=text] { margin: 0; padding: 7px 10px; border-radius: 12px; font-size: 11px; }
+  .fila-url button { border: none; cursor: pointer; padding: 0 12px; border-radius: 12px; font-size: 14px; font-weight: 800; background: linear-gradient(145deg, #B5EBD7, #92D6BD); color: #3A322A; }
+  #docs-modal { display: none; position: fixed; inset: 0; background: rgba(30,25,20,.75); z-index: 1000; align-items: center; justify-content: center; }
+  #ajustes-modal { display: none; position: fixed; inset: 0; background: rgba(30,25,20,.75); z-index: 1000; align-items: center; justify-content: center; }
+  #estilo-modal { display: none; position: fixed; inset: 0; background: rgba(30,25,20,.75); z-index: 1000; align-items: center; justify-content: center; }
+  .docs-card { width: min(760px, 92vw); max-height: 82vh; }
+  .docs-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .doc-row { display: flex; gap: 10px; align-items: center; background: #F9F6F0; border-radius: 14px; padding: 8px 12px; margin-bottom: 8px; font-size: 11px; }
+  .doc-row .grow { flex: 1; overflow: hidden; }
+  .doc-row b { display: block; font-size: 12px; margin-bottom: 2px; }
+  .doc-row span { color: #7A6B5C; word-break: break-all; }
+  .btn-del { border: none; cursor: pointer; background: #F2B8B5; border-radius: 10px; padding: 6px 9px; font-weight: 800; font-size: 11px; color: #5C2A27; }
+  .auto-box { background: #E8E0D2; border-radius: 18px; padding: 8px 12px; margin-bottom: 10px; box-shadow: inset 3px 3px 6px rgba(173,162,144,.4); font-size: 11px; font-weight: 700; color: #5C5044; }
+  .auto-line { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 2px 0; }
+  .auto-line label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .repaso-box { background: #E8E0D2; border-radius: 18px; padding: 8px 12px; margin-bottom: 10px; box-shadow: inset 3px 3px 6px rgba(173,162,144,.4); font-size: 11px; font-weight: 700; color: #5C5044; }
+  .repaso-head { display: flex; justify-content: space-between; align-items: center; }
+  .repaso-badge { background: #E78A3E; color: #FFF; border-radius: 10px; padding: 1px 8px; font-weight: 800; }
+  .repaso-lista { margin: 4px 0 2px; max-height: 66px; overflow-y: auto; }
+  .repaso-item { display: block; width: 100%; text-align: left; border: none; cursor: pointer; background: #F9F6F0; border-radius: 10px; padding: 4px 8px; margin: 3px 0; font-size: 11px; font-weight: 700; color: #3E362E; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: 2px 2px 4px rgba(166,155,138,.25); }
+  .repaso-item:hover { background: #FFF2E0; }
+  .repaso-vacio { color: #7A6B5C; font-weight: 600; }
+  .repaso-pie { display: flex; justify-content: space-between; align-items: center; font-weight: 700; margin-top: 2px; }
+  .repaso-pie span { color: #7A6B5C; font-size: 10px; }
+  #srv-info { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10px; color: #7A6B5C; }
+  .fb-fila { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; align-items: center; }
+  .ajustes-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .ajustes-grid label { display: flex; flex-direction: column; gap: 4px; font-size: 11px; font-weight: 800; color: #5C5044; }
+  .ajustes-grid input, .ajustes-grid select { margin: 0; padding: 8px 10px; border: none; outline: none; border-radius: 12px; font-size: 11px; font-family: inherit; background: #F9F6F0; color: #3E362E; }
+  .ajustes-grid .ancho { grid-column: 1 / -1; }
+  .ajustes-grid .aj-check { flex-direction: row; align-items: center; }
+  .btn-idioma { width: 100%; border: none; cursor: pointer; padding: 9px 12px; border-radius: 16px; font-size: 11px; font-weight: 800; color: #3A322A; background: linear-gradient(145deg, #E9E2D4, #D8CEBC); box-shadow: 3px 3px 6px rgba(166,155,138,.35); margin-bottom: 8px; text-align: left; }
+  .btn-idioma:active { transform: scale(.98); }
+  #idioma-modal, #musica-modal, #perfil-modal, #codigo-modal, #calc-modal { display: none; position: fixed; inset: 0; background: rgba(30,25,20,.75); z-index: 1000; align-items: center; justify-content: center; }
+  .idi-ayuda { font-size: 11px; color: #6E6052; margin: 2px 0 10px; line-height: 1.4; }
+  .mus-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 720px) { .mus-grid { grid-template-columns: 1fr; } }
+  .mus-bloque { background: #F9F6F0; border: 1px solid #E3D8C3; border-radius: 16px; padding: 12px; }
+  .mus-bloque h3 { margin: 0 0 8px; font-size: 12px; color: #5C5044; text-transform: uppercase; letter-spacing: .4px; }
+  .mus-fila { display: flex; align-items: center; gap: 8px; margin: 6px 0; font-size: 12px; color: #3E362E; flex-wrap: wrap; }
+  .mus-fila input[type=number], .mus-fila select { padding: 6px 8px; border: 1px solid #E3D8C3; border-radius: 10px; background: #FFF; color: #3E362E; font-family: inherit; font-size: 12px; }
+  .mus-fila input[type=number] { width: 72px; }
+  .mus-pulso { width: 46px; height: 46px; border-radius: 50%; background: #E4DCCB; box-shadow: inset 2px 2px 6px rgba(0,0,0,.15); transition: background .08s, transform .08s; }
+  .mus-pulso.hit { background: #F4A261; transform: scale(1.12); }
+  .mus-pulso.acento { background: #E76F51; }
+  .mus-opciones { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+  .mus-opciones button { padding: 8px 4px; border: 1px solid #D8CEBC; border-radius: 10px; background: #EFE8DA; color: #3A322A; font-weight: 700; font-size: 11px; cursor: pointer; font-family: inherit; }
+  .mus-opciones button:hover:not(:disabled) { background: #E4DAC8; }
+  .mus-opciones button:disabled { opacity: .6; cursor: default; }
+  .mus-opciones button.bien { background: #8BC34A; border-color: #7CB342; color: #FFF; opacity: 1; }
+  .mus-opciones button.mal { background: #E76F51; border-color: #D65A3C; color: #FFF; opacity: 1; }
+  .mus-estado { font-size: 12px; color: #5C5044; margin-top: 6px; min-height: 30px; line-height: 1.4; }
+  .mus-puntaje { font-weight: 800; color: #3A322A; }
+  .diagrama-container { background: #FFFFFF; border-radius: 18px; padding: 14px; margin: 12px 0; box-shadow: 3px 3px 12px rgba(166,155,138,.35); border: 1px solid rgba(0,0,0,.08); overflow-x: auto; text-align: center; }
+  .diagrama-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid rgba(0,0,0,.07); font-size: 11px; font-weight: 800; color: #5C5044; }
+  .mermaid { display: flex; justify-content: center; min-height: 40px; }
+  .mermaid svg { max-width: 100% !important; height: auto !important; }
+  .msg-cuerpo table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: 11px; background: #FFFFFF; border-radius: 12px; overflow: hidden; }
+  .msg-cuerpo th, .msg-cuerpo td { border: 1px solid #D8CEBC; padding: 6px 9px; text-align: left; vertical-align: top; }
+  .msg-cuerpo th { background: #EAE3D5; font-weight: 800; color: #5C5044; }
+  .msg-cuerpo tr:nth-child(even) td { background: #F9F6F0; }
+  .msg-cuerpo ol { margin: 6px 0; padding-left: 22px; }
+  .msg-cuerpo ul { margin: 6px 0; padding-left: 22px; }
+  .diagrama-error { background: #FDECEA; border: 1px solid #F2B8B5; border-radius: 12px; padding: 10px 12px; font-size: 11px; color: #5C2A27; text-align: left; }
+  .diagrama-cargando { font-size: 11px; color: #6E6052; font-style: italic; margin: 8px 0; }
+  .diagrama-error pre { white-space: pre-wrap; word-break: break-word; font-size: 10px; margin: 6px 0 0; color: #3A322A; }
+  .grafico-datos { text-align: center; }
+  .grafico-datos svg { width: 100%; height: auto; max-width: 780px; }
+  .fila-formato { display: flex; align-items: center; gap: 8px; margin: 4px 0 6px; font-size: 11px; font-weight: 800; color: #5C5044; }
+  .fila-formato select { flex: 1; margin: 0; padding: 6px 10px; border: none; outline: none; border-radius: 12px; font-size: 11px; font-family: inherit; background: #F9F6F0; color: #3E362E; box-shadow: inset 2px 2px 4px rgba(173,162,144,.35); }
+  .fila-formato .btn-lab { flex: 0 0 auto; padding: 6px 11px; border: none; border-radius: 12px; background: #E8DFCE; color: #3A322A; font: inherit; font-weight: 700; font-size: 11px; cursor: pointer; box-shadow: 2px 2px 5px rgba(173,162,144,.4); }
+  .fila-formato .btn-lab:hover { background: #DDD2BC; }
+  .lab-overlay { display: none; position: fixed; inset: 0; background: rgba(58,50,42,.4); align-items: center; justify-content: center; z-index: 1001; }
+  .lab-overlay.abierto { display: flex; }
+  .lab-panel { width: min(740px, 94vw); max-height: 90vh; overflow: auto; background: #FBF7EC; border: 1px solid #E3D8C3; border-radius: 20px; box-shadow: 0 20px 50px rgba(58,50,42,.3); padding: 18px 22px; }
+  .lab-encabezado { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .lab-encabezado h3 { margin: 0; font-size: 16px; color: #3A322A; }
+  .lab-cerrar { border: none; width: 30px; height: 30px; border-radius: 50%; background: #EFE6D3; color: #3A322A; font-size: 14px; cursor: pointer; }
+  .lab-cerrar:hover { background: #E2D7C0; }
+  .lab-fila-tipo { display: flex; align-items: center; gap: 8px; margin: 12px 0 4px; font-size: 12px; font-weight: 700; color: #5C5044; }
+  .lab-fila-tipo select { flex: 1; padding: 7px 10px; border: 1px solid #E0D5C0; border-radius: 10px; background: #FFFDF8; color: #3A322A; font: inherit; font-size: 12px; }
+  .lab-controles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px 18px; margin: 10px 0 6px; }
+  .lab-control { display: flex; flex-direction: column; gap: 3px; font-size: 11px; font-weight: 700; color: #5C5044; }
+  .lab-control b { color: #3A322A; }
+  .lab-control input[type=range] { width: 100%; accent-color: #D97724; }
+  .lab-control select { padding: 5px 8px; border: 1px solid #E0D5C0; border-radius: 9px; background: #FFFDF8; color: #3A322A; font: inherit; font-size: 11px; }
+  .lab-grafico { margin: 8px 0 2px; background: #FFFFFF; border: 1px solid #EEE5D5; border-radius: 14px; padding: 8px; }
+  .lab-grafico svg { width: 100%; height: auto; }
+  .lab-pie { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+</style>
+<script src="mermaid.min.js"></script>
+</head>
+<body>
+  <div id="visor-modal" onclick="this.style.display='none'"><img id="visor-img" src=""></div>
+  <div id="docs-modal" onclick="if(event.target===this)cerrarDocs()">
+    <div class="panel docs-card">
+      <div class="docs-head"><h2>Documentos de la biblioteca</h2><button class="btn-bib" onclick="cerrarDocs()">Cerrar</button></div>
+      <div id="docs-list" class="hundido" style="flex:1"></div>
+    </div>
+  </div>
+  <div id="ajustes-modal" onclick="if(event.target===this)cerrarAjustes()">
+    <div class="panel docs-card">
+      <div class="docs-head"><h2>Ajustes de IA</h2><button class="btn-bib" onclick="cerrarAjustes()">Cerrar</button></div>
+      <div class="ajustes-grid">
+        <label>Proveedor<select id="aj-proveedor" onchange="cambiarProveedor()"><option value="ollama">Ollama (local)</option><option value="openai">Compatible OpenAI</option></select></label>
+        <label>URL base<input type="text" id="aj-url" placeholder="http://localhost:11434"></label>
+        <label>Modelo externo<input type="text" id="aj-modelo" placeholder="gpt-4o-mini, qwen..."></label>
+        <label>API key<input type="password" id="aj-key" placeholder="opcional"></label>
+        <label>Presupuesto diario<input type="number" id="aj-presupuesto" min="0" max="12"></label>
+        <label>Puerto del cerebro<input type="number" id="aj-puerto" min="1024" max="65535"></label>
+        <label class="ancho">Token del cerebro (opcional)<input type="password" id="aj-token" placeholder="protege los endpoints /v1 de OpenAI"></label>
+        <label class="aj-check ancho"><input type="checkbox" id="aj-servidor"> Servidor local activo (127.0.0.1)</label>
+      </div>
+      <div style="display:flex; gap:10px;">
+        <button class="btn menta" style="flex:1" onclick="guardarAjustes()">Guardar ajustes</button>
+        <button class="btn celeste" style="flex:0.6" onclick="abrirSwagger()">Docs API (Swagger)</button>
+      </div>
+    </div>
+  </div>
+  <div id="lab-modal" class="lab-overlay" onclick="if(event.target===this)cerrarLab()">
+    <div class="lab-panel">
+      <div class="lab-encabezado">
+        <h3>🔬 Laboratorio de señales</h3>
+        <button class="lab-cerrar" onclick="cerrarLab()" title="Cerrar">✕</button>
+      </div>
+      <div class="lab-fila-tipo">
+        <label for="lab-tipo">Tipo:</label>
+        <select id="lab-tipo" onchange="labCambiarTipo(this.value)">
+          <option value="senoidal">Senoidal (red / audio)</option>
+          <option value="pwm">PWM (ciclo de trabajo)</option>
+          <option value="rc">RC carga / descarga</option>
+          <option value="rectificador">Rectificador</option>
+          <option value="zener">Zener</option>
+          <option value="recortador">Recortador</option>
+        </select>
+      </div>
+      <div id="lab-controles" class="lab-controles"></div>
+      <div id="lab-grafico" class="grafico-datos lab-grafico"></div>
+      <div class="lab-pie">
+        <button class="btn-mini" onclick="labCopiar()">📋 Copiar datos</button>
+        <button class="btn-mini" onclick="labDescargar()">⬇ SVG</button>
+        <button class="btn-mini" onclick="labInsertar()">➕ Insertar en el chat</button>
+      </div>
+    </div>
+  </div>
+  <div id="idioma-modal" onclick="if(event.target===this)cerrarIdioma()">
+    <div class="panel docs-card">
+      <div class="docs-head"><h2>Módulo de idioma</h2><button class="btn-bib" onclick="cerrarIdioma()">Cerrar</button></div>
+      <div class="ajustes-grid">
+        <label class="ancho">Idioma
+          <select id="idi-idio">
+            <optgroup label="Lenguas romances">
+              <option value="español">Español</option>
+              <option value="portugués">Portugués</option>
+              <option value="gallego">Gallego</option>
+              <option value="catalán">Catalán</option>
+              <option value="francés">Francés</option>
+              <option value="italiano">Italiano</option>
+              <option value="rumano">Rumano</option>
+            </optgroup>
+            <optgroup label="Lenguas germánicas">
+              <option value="inglés" selected>Inglés</option>
+              <option value="alemán">Alemán</option>
+              <option value="neerlandés">Neerlandés</option>
+              <option value="sueco">Sueco</option>
+              <option value="noruego">Noruego</option>
+              <option value="danés">Danés</option>
+              <option value="islandés">Islandés</option>
+              <option value="afrikáans">Afrikáans</option>
+            </optgroup>
+            <optgroup label="Lenguas eslavas">
+              <option value="ruso">Ruso</option>
+              <option value="ucraniano">Ucraniano</option>
+              <option value="polaco">Polaco</option>
+              <option value="checo">Checo</option>
+              <option value="búlgaro">Búlgaro</option>
+              <option value="serbio">Serbio</option>
+            </optgroup>
+            <optgroup label="Lenguas clásicas">
+              <option value="griego">Griego moderno</option>
+              <option value="latín">Latín</option>
+            </optgroup>
+            <optgroup label="Asia y Medio Oriente">
+              <option value="árabe">Árabe</option>
+              <option value="hebreo">Hebreo</option>
+              <option value="turco">Turco</option>
+              <option value="hindi">Hindi</option>
+              <option value="chino mandarín">Chino mandarín</option>
+              <option value="japonés">Japonés</option>
+              <option value="coreano">Coreano</option>
+            </optgroup>
+            <optgroup label="Otras lenguas">
+              <option value="finés">Finés</option>
+              <option value="húngaro">Húngaro</option>
+              <option value="indonesio">Indonesio</option>
+              <option value="suajili">Suajili</option>
+              <option value="quechua">Quechua</option>
+              <option value="guaraní">Guaraní</option>
+              <option value="mapudungun">Mapudungun</option>
+            </optgroup>
+          </select>
+        </label>
+        <label>Nivel
+          <select id="idi-nivel">
+            <option value="principiante" selected>Principiante</option>
+            <option value="intermedio">Intermedio</option>
+            <option value="avanzado">Avanzado</option>
+          </select>
+        </label>
+        <label>Tipo de consulta
+          <select id="idi-foco">
+            <option value="panorama" selected>Panorama general</option>
+            <option value="gramatica">Gramática esencial</option>
+            <option value="pronunciacion">Escritura y pronunciación</option>
+            <option value="frases">Frases útiles</option>
+            <option value="falsos">Falsos amigos y errores</option>
+            <option value="comparar">Comparar con el español</option>
+            <option value="estudio">Plan de estudio</option>
+          </select>
+        </label>
+      </div>
+      <div class="idi-ayuda">Se consulta la biblioteca de idiomas y el modelo políglota. La respuesta queda en el chat del especialista Idiomas.</div>
+      <button class="btn menta" style="width:100%" onclick="consultarIdioma()">Consultar</button>
+      <div style="border-top:1px solid #E3D8C3; margin:12px 0 10px"></div>
+      <div class="mus-fila" style="justify-content:space-between">
+        <strong>Práctica de escritura y traducción</strong>
+        <button class="btn-bib" onclick="nuevoEjercicioIdioma()">Nuevo ejercicio</button>
+      </div>
+      <div class="idi-ayuda">Corrección automática con explicación del error. Usá el idioma y el nivel elegidos arriba.</div>
+      <div id="idi-ejercicio" class="idi-ayuda" style="font-weight:700; color:#243342">Tocá «Nuevo ejercicio» para empezar.</div>
+      <div class="mus-fila">
+        <input type="text" id="idi-respuesta" placeholder="Escribí tu respuesta" maxlength="200" style="flex:1; padding:8px 10px; border:1px solid #E3D8C3; border-radius:10px; font-family:inherit; font-size:12px" onkeydown="if(event.key==='Enter')corregirIdioma()">
+        <button class="btn menta" id="idi-corregir-btn" onclick="corregirIdioma()" disabled>Corregir</button>
+      </div>
+      <div id="idi-feedback" class="idi-ayuda"></div>
+      <div id="idi-puntaje" class="mus-puntaje">Puntaje: 0 correctas de 0</div>
+      <div style="border-top:1px solid #E3D8C3; margin:12px 0 10px"></div>
+      <div class="mus-fila" style="justify-content:space-between">
+        <strong>Pronunciación</strong>
+        <button class="btn-bib" onclick="cargarFrasesIdioma()">Cargar 5 frases</button>
+      </div>
+      <div class="idi-ayuda">Cada frase con traducción y guía fonética. «Escuchar» usa la voz del sistema; «Despacio» repite más lento para practicar.</div>
+      <div id="idi-frases"></div>
+      <div id="idi-voz-aviso" class="idi-ayuda"></div>
+    </div>
+  </div>
+  <div id="musica-modal" onclick="if(event.target===this)cerrarMusica()">
+    <div class="panel docs-card" style="width:min(860px,94vw); max-height:88vh; overflow:auto">
+      <div class="docs-head"><h2>Práctica musical</h2><button class="btn-bib" onclick="cerrarMusica()">Cerrar</button></div>
+      <div class="mus-fila" style="margin-bottom:10px">
+        <label style="display:flex; align-items:center; gap:6px; font-weight:700"><input type="checkbox" id="mus-sonido" onchange="musCambiarSonido(this.checked)"> Sonido (apagado al abrir)</label>
+      </div>
+      <div class="idi-ayuda">El sonido se activa al marcar la casilla. Con el sonido apagado, el metrónomo sigue visualmente y las rondas muestran las notas en texto.</div>
+      <div class="mus-grid">
+        <div class="mus-bloque">
+          <h3>Metrónomo</h3>
+          <div class="mus-fila"><span>BPM</span><input type="number" id="mus-bpm" min="30" max="240" step="1" value="60" onchange="musAplicarBpm()">
+            <span>Subdivisión</span>
+            <select id="mus-div" onchange="musAplicarBpm()">
+              <option value="1" selected>Negras (1)</option>
+              <option value="2">Corcheas (2)</option>
+              <option value="3">Tresillos (3)</option>
+              <option value="4">Semicorcheas (4)</option>
+            </select>
+          </div>
+          <div class="mus-fila"><label style="display:flex; align-items:center; gap:6px"><input type="checkbox" id="mus-acento" checked onchange="musAplicarBpm()"> Acento en el tiempo 1 de cada compás de 4</label></div>
+          <div class="mus-fila" style="justify-content:space-between; align-items:center">
+            <div id="mus-pulso" class="mus-pulso"></div>
+            <button id="mus-btn-metro" class="btn menta" style="flex:1" onclick="musAlternarMetro()">Iniciar</button>
+          </div>
+          <div id="mus-metro-datos" class="mus-estado">Detenido · 60 BPM</div>
+        </div>
+        <div class="mus-bloque">
+          <h3>Entrenamiento auditivo</h3>
+          <div class="mus-fila"><span>Tipo</span>
+            <select id="mus-tipo" onchange="musNuevaRonda()">
+              <option value="intervalos" selected>Intervalos</option>
+              <option value="acordes">Acordes</option>
+            </select>
+            <button class="btn-bib" onclick="musEscuchar()">Escuchar</button>
+          </div>
+          <div id="mus-pregunta" class="mus-estado">Pulsa Nueva ronda para empezar.</div>
+          <div id="mus-opciones" class="mus-opciones"></div>
+          <div id="mus-feedback" class="mus-estado"></div>
+          <div class="mus-fila" style="justify-content:space-between">
+            <span id="mus-puntaje" class="mus-puntaje">Aciertos: 0 / 0</span>
+            <span>
+              <button class="btn-bib" onclick="musNuevaRonda()">Nueva ronda</button>
+              <button class="btn-bib" onclick="musReiniciarSalon()">Reiniciar</button>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="perfil-modal" onclick="if(event.target===this)cerrarPerfil()">
+    <div class="panel docs-card" style="width:min(680px,94vw); max-height:88vh; overflow:auto">
+      <div class="docs-head"><h2>Perfil del alumno</h2><button class="btn-bib" onclick="cerrarPerfil()">Cerrar</button></div>
+      <div class="ajustes-grid">
+        <label>Área
+          <select id="perf-area" onchange="cargarPerfil()">
+            <option value="idiomas">Idiomas</option>
+            <option value="electronica">Electrónica</option>
+            <option value="programacion">Programación</option>
+            <option value="musica">Música</option>
+            <option value="combinada">Combinada</option>
+          </select>
+        </label>
+        <label>Nivel
+          <select id="perf-nivel">
+            <option value="principiante" selected>Principiante</option>
+            <option value="intermedio">Intermedio</option>
+            <option value="avanzado">Avanzado</option>
+          </select>
+        </label>
+        <label class="ancho">Objetivo (una frase)
+          <textarea id="perf-objetivo" rows="2" maxlength="300" placeholder="Ej: diseñar una fuente de 5 V y armar una canción de blues en bajo"></textarea>
+        </label>
+        <label>Temas vistos (uno por línea)
+          <textarea id="perf-temas" rows="5" placeholder="Ej: ley de Ohm&#10;divisor de tensión&#10;cadencias"></textarea>
+        </label>
+        <label>Errores frecuentes (uno por línea)
+          <textarea id="perf-errores" rows="5" placeholder="Ej: confundir mA con A&#10;olvidar la caída Vf"></textarea>
+        </label>
+      </div>
+      <div id="perf-estado" class="idi-ayuda" style="min-height:18px">Sin datos cargados.</div>
+      <div class="fila" style="gap:8px">
+        <button class="btn menta" style="flex:1" onclick="guardarPerfil(false)">Guardar perfil</button>
+        <button class="btn-bib" onclick="cargarPerfil()">Recargar</button>
+      </div>
+      <div style="border-top:1px solid #E3D8C3; margin:12px 0 10px"></div>
+      <div class="mus-fila" style="justify-content:space-between">
+        <strong>Plan y repasos</strong><span id="perf-progreso-texto" class="mus-puntaje">0 / 5 lecciones esta semana</span>
+      </div>
+      <div style="height:10px; background:#E9E2D4; border-radius:6px; overflow:hidden; margin:2px 0 10px" role="progressbar" aria-label="Progreso semanal">
+        <div id="perf-progreso-barra" style="height:100%; width:0%; background:#8BC34A; transition:width .3s"></div>
+      </div>
+      <div class="mus-fila">
+        <input type="text" id="perf-leccion" placeholder="Tema completado hoy (ej: ley de Ohm)" maxlength="120" style="flex:1; padding:8px 10px; border:1px solid #E3D8C3; border-radius:10px; font-family:inherit; font-size:12px">
+        <button class="btn menta" onclick="completarLeccion()">Completar lección</button>
+      </div>
+      <div id="perf-repasos" class="idi-ayuda">Sin repasos agendados.</div>
+      <div style="border-top:1px solid #E3D8C3; margin:12px 0 10px"></div>
+      <div class="mus-fila" style="justify-content:space-between">
+        <strong>Evaluación con puntaje</strong><span id="perf-eval-puntaje" class="mus-puntaje">Sin evaluaciones.</span>
+      </div>
+      <div id="perf-eval-caja" class="idi-ayuda">4 preguntas de opción múltiple; las corrige la app y el resultado queda en el perfil.</div>
+      <div class="fila" style="gap:8px; margin-top:6px">
+        <button class="btn menta" style="flex:1" onclick="empezarEvaluacion()">Empezar evaluación</button>
+      </div>
+      <div class="idi-ayuda">El perfil se guarda en el programa y se envía al modelo como contexto: nivel, objetivo y errores frecuentes. Si otro guardado cambió el mismo perfil, se pide confirmación antes de reemplazar.</div>
+    </div>
+  </div>
+  <div id="codigo-modal" onclick="if(event.target===this)cerrarCodigo()">
+    <div class="panel docs-card" style="width:min(860px,94vw); max-height:88vh; overflow:auto">
+      <div class="docs-head"><h2>Laboratorio de Python</h2><button class="btn-bib" onclick="cerrarCodigo()">Cerrar</button></div>
+      <div class="idi-ayuda">El código corre en un proceso aislado: sin red, sin acceso a archivos, máximo 4,5 segundos y 256 MB. Permitidos: math, random, statistics, itertools, functools, collections, datetime, decimal, fractions, json, re, string, heapq, bisect, copy, operator, enum, typing. No hay input(): usá variables o print.</div>
+      <textarea id="cod-codigo" rows="10" spellcheck="false" style="width:100%; box-sizing:border-box; font-family:Consolas,monospace; font-size:12px; padding:10px; border:1px solid #E3D8C3; border-radius:10px; background:#FFFDF7">print("hola mundo")
+</textarea>
+      <div class="mus-fila" style="margin-top:8px">
+        <button class="btn menta" id="cod-btn" onclick="ejecutarCodigo()">Ejecutar</button>
+        <button class="btn-bib" onclick="document.getElementById('cod-salida').textContent=''; document.getElementById('cod-estado').textContent=''">Limpiar</button>
+        <span id="cod-estado" class="mus-puntaje"></span>
+      </div>
+      <pre id="cod-salida" style="background:#1E1B16; color:#F2EAD9; border-radius:10px; padding:10px; min-height:80px; max-height:240px; overflow:auto; font-size:12px; white-space:pre-wrap; margin-top:8px"></pre>
+    </div>
+  </div>
+  <div id="calc-modal" onclick="if(event.target===this)cerrarCalculadora()">
+    <div class="panel docs-card" style="width:min(720px,94vw); max-height:88vh; overflow:auto">
+      <div class="docs-head"><h2>Calculadora de electrónica</h2><button class="btn-bib" onclick="cerrarCalculadora()">Cerrar</button></div>
+      <div class="ajustes-grid">
+        <label class="ancho">Cálculo
+          <select id="calc-tipo" onchange="calcRenderCampos()">
+            <option value="led" selected>LED con resistencia</option>
+            <option value="rizado">Rizado de fuente</option>
+            <option value="zener">Zener con resistencia serie</option>
+            <option value="divisor">Divisor de tensión</option>
+            <option value="tau">Constante de tiempo RC</option>
+            <option value="lm317">LM317 regulador</option>
+          </select>
+        </label>
+      </div>
+      <div id="calc-campos"></div>
+      <div class="mus-fila" style="margin-top:8px">
+        <button class="btn menta" onclick="calcCalcular()">Calcular</button>
+        <span id="calc-estado" class="mus-puntaje"></span>
+      </div>
+      <div id="calc-formula" class="idi-ayuda" style="font-family:Consolas,monospace"></div>
+      <div id="calc-resultado" style="margin-top:6px"></div>
+    </div>
+  </div>
+  <div class="panel izq">
+    <div class="perfil-card">
+      <div class="perfil-top">
+        <div class="medallon" id="medallon-area" title="Arrastra con el mouse para mover"><div id="avatar-box" class="medallon-interno">EMA</div></div>
+        <div>
+          <h2>Ema</h2>
+          <div id="db-lbl" class="db-lbl">Archivo: idiomas.db</div>
+          <div class="mini-btns"><button class="btn-mini" onclick="cambiarFoto()">Explorar</button><button class="btn-mini" onclick="centrarFoto()">Centrar</button></div>
+        </div>
+      </div>
+      <div class="controles-foto">
+        <div class="fila-slider"><span>Zoom</span><input type="range" id="sl-zoom" min="50" max="250" value="100" oninput="actualizarEncuadre(false)" onchange="actualizarEncuadre(true)"></div>
+        <div class="fila-slider"><span>Mov X</span><input type="range" id="sl-x" min="-80" max="80" value="0" oninput="actualizarEncuadre(false)" onchange="actualizarEncuadre(true)"></div>
+        <div class="fila-slider"><span>Mov Y</span><input type="range" id="sl-y" min="-80" max="80" value="0" oninput="actualizarEncuadre(false)" onchange="actualizarEncuadre(true)"></div>
+      </div>
+    </div>
+    <div class="qoder-box">
+      <span>Rango de Creditos Qoder:</span>
+      <select id="sel-rango" onchange="cambiarRangoQoder()">
+        <option value="economico">Economico (1 busqueda / corto)</option>
+        <option value="equilibrado" selected>Equilibrado (2 busquedas / medio)</option>
+        <option value="profundo">Profundo (4 busquedas / detallado)</option>
+      </select>
+    </div>
+    <div class="auto-box">
+      <div class="auto-line"><label><input type="checkbox" id="chk-auto" onchange="cambiarAuto(this.checked)"> Modo autónomo</label><span id="auto-resumen">Cola 0</span></div>
+      <div class="auto-line"><span id="srv-info">Cerebro local: ...</span><button class="btn-bib" onclick="abrirAjustes()">Ajustes IA</button><button class="btn-bib" onclick="abrirEstilo()">🎨 Estilo</button></div>
+    </div>
+    <div class="repaso-box">
+      <div class="repaso-head"><span>Repaso de hoy</span><span id="repaso-cuenta" class="repaso-badge">0</span></div>
+      <div id="repaso-lista" class="repaso-lista"><span class="repaso-vacio">Sin repasos para hoy.</span></div>
+      <div class="repaso-pie"><span id="repaso-proximos">Próximos: 0</span><button class="btn-mini" onclick="abrirPerfil()">Ver plan</button></div>
+    </div>
+    <div class="bib-box">
+      <div class="bib-head"><span>Biblioteca local</span><span id="bib-stats">0 docs</span></div>
+      <div class="bib-grid">
+        <button class="btn-bib" onclick="bibArchivos()">+ Archivos</button>
+        <button class="btn-bib" onclick="bibCarpeta()">+ Carpeta</button>
+        <button class="btn-bib" id="btn-sembrar" onclick="bibSembrar()">Sembrar base</button>
+        <button class="btn-bib" onclick="abrirDocs()">Ver docs</button>
+      </div>
+      <div class="fila-url">
+        <input type="text" id="inp-url" placeholder="https://documentacion...">
+        <button onclick="bibUrl()" title="Agregar URL">+</button>
+      </div>
+    </div>
+    <div id="lista" class="hundido"></div>
+    <div class="fila"><button class="btn lila" onclick="cargarDB()">Cargar (.db)</button><button class="btn menta" onclick="exportarDB()">Exportar (.db)</button></div>
+  </div>
+  <div class="panel der">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+      <h2>Especialistas Modulares</h2>
+      <button class="btn-mini" onclick="limpiarChatUI()" title="Vaciar mensajes de este especialista">🗑️ Limpiar chat</button>
+    </div>
+    <button class="btn-idioma" onclick="abrirIdioma()">Módulo de idioma · panorama, gramática y práctica</button>
+    <button class="btn-idioma" onclick="abrirMusica()">Práctica musical · metrónomo y entrenamiento del oído</button>
+    <button class="btn-idioma" onclick="abrirCalculadora()">Calculadora de electrónica · LED, rizado, zener y más</button>
+    <button class="btn-idioma" onclick="abrirCodigo()">Laboratorio de Python · código aislado</button>
+    <button class="btn-idioma" onclick="abrirPerfil()">Perfil del alumno · nivel, objetivos y temas</button>
+    <div class="esp-bar">
+      <button id="esp-idiomas" class="btn-esp activo" onclick="selEsp('idiomas')">Idiomas</button>
+      <button id="esp-electronica" class="btn-esp" onclick="selEsp('electronica')">Electronica</button>
+      <button id="esp-programacion" class="btn-esp" onclick="selEsp('programacion')">Programacion</button>
+      <button id="esp-musica" class="btn-esp" onclick="selEsp('musica')">Musica</button>
+      <button id="esp-combinada" class="btn-esp" onclick="selEsp('combinada')">Combinada</button>
+    </div>
+    <div id="chat" class="hundido"></div>
+    <div class="estado-bar"><div id="luz-estado" class="luz"></div><span id="txt-estado">Listo para investigar</span></div>
+    <div class="fila-formato">
+      <span>Formato:</span>
+      <select id="sel-formato" title="Tipo de respuesta que pedis al modelo">
+        <option value="auto" selected>Automático (según la pregunta)</option>
+        <option value="explicar">Explicación progresiva</option>
+        <option value="comparar">Comparación en tabla</option>
+        <option value="pasos">Procedimiento numerado</option>
+        <option value="diagrama">Priorizar diagrama</option>
+        <option value="grafico">Gráfico de datos</option>
+        <option value="codigo">Código + ejemplo</option>
+      </select>
+      <button id="btn-lab" class="btn-lab" onclick="abrirLab()" title="Laboratorio de señales">🔬 Lab</button>
+    </div>
+    <input type="text" id="inp" placeholder="Escribi tu consulta..." onkeypress="if(event.key==='Enter') enviar('consultar')">
+    <div class="fila">
+      <button id="b1" class="btn celeste" onclick="enviar('consultar')">1. Investigar</button>
+      <button id="b2" class="btn amarillo" onclick="enviar('cruzar')">2. Cruzar datos</button>
+      <button id="b3" class="btn menta" onclick="enviar('biblioteca')">3. Biblioteca</button>
+      <button id="b-stop" class="btn rojo" style="display:none; flex:0.4;" onclick="cancelarGeneracion()" title="Detener generación actual">⏹ Detener</button>
+    </div>
+  </div>
+<script>
+  let arr = false, ix = 0, iy = 0, contadorImgs = 0, iniciado = false;
+  let areaActiva = 'idiomas';
+  const bancoImagenes = {};
+  const streamsActivos = {};
+
+  function escaparHtml(str) {
+    return (str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function resaltarCodigo(codigo, lang) {
+    let esc = escaparHtml(codigo);
+    const piezas = [];
+    // Los tramos ya resaltados se guardan fuera del alcance de las demas reglas
+    const guardar = (html) => {
+      piezas.push(html);
+      return '\uE000' + String.fromCharCode(0xE100 + piezas.length - 1) + '\uE001';
+    };
+    esc = esc.replace(/(#[^\n]*|\/\/[^\n]*)/g, m => guardar('<span class="cmt">' + m + '</span>'));
+    esc = esc.replace(/(".*?"|'.*?'|`.*?`)/g, m => guardar('<span class="str">' + m + '</span>'));
+    esc = esc.replace(/\b(\d+(?:\.\d+)?)\b/g, m => guardar('<span class="num">' + m + '</span>'));
+    const palabrasClave = /\b(def|class|return|import|from|as|if|elif|else|while|for|in|try|except|finally|with|lambda|yield|async|await|const|let|var|function|new|delete|typeof|instanceof|void|switch|case|break|continue|default|None|True|False|true|false|null)\b/g;
+    esc = esc.replace(palabrasClave, m => guardar('<span class="kwd">' + m + '</span>'));
+    return esc.replace(/\uE000([\uE100-\uF8FF])\uE001/g, (m, c) => piezas[c.charCodeAt(0) - 0xE100]);
+  }
+
+  function copiarCodigo(btn) {
+    const contenedor = btn.closest('.code-container');
+    const codigo = contenedor.querySelector('code').innerText;
+    navigator.clipboard.writeText(codigo).then(() => {
+      const orig = btn.textContent;
+      btn.textContent = '✓ Copiado';
+      setTimeout(() => { btn.textContent = orig; }, 1800);
+    }).catch(() => {
+      btn.textContent = 'Error';
+    });
+  }
+
+  function copiarDiagrama(btn) {
+    const contenedor = btn.closest('.diagrama-container');
+    const codigo = contenedor.querySelector('.mermaid-raw').innerText;
+    navigator.clipboard.writeText(codigo).then(() => {
+      const orig = btn.textContent;
+      btn.textContent = '✓ Código copiado';
+      setTimeout(() => { btn.textContent = orig; }, 1800);
+    }).catch(() => {
+      btn.textContent = 'Error';
+    });
+  }
+
+  function inicializarMermaid() {
+    if (!window.mermaid || window.mermaidListo) return;
+    try {
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: 'base',
+        themeVariables: {
+          primaryColor: '#F4A261',
+          primaryTextColor: '#3A322A',
+          primaryBorderColor: '#D97724',
+          lineColor: '#6E6052',
+          secondaryColor: '#B5EBD7',
+          tertiaryColor: '#EAE3D5',
+          background: '#FFFFFF',
+          fontSize: '13px',
+          fontFamily: "'Segoe UI', system-ui, sans-serif"
+        },
+        flowchart: { curve: 'basis', htmlLabels: true },
+        securityLevel: 'strict'
+      });
+      window.mermaidListo = true;
+    } catch (e) {
+      console.warn("Mermaid init error:", e);
+    }
+  }
+
+  function nombreDiagrama(codigo) {
+    const primera = ((codigo || '').trim().split(/\s+/)[0] || '').toLowerCase();
+    const nombres = {
+      flowchart: 'Diagrama de flujo', graph: 'Diagrama de flujo',
+      sequencediagram: 'Diagrama de secuencia', statediagram: 'Diagrama de estados', 'statediagram-v2': 'Diagrama de estados',
+      pie: 'Gráfico circular', timeline: 'Línea de tiempo', mindmap: 'Mapa conceptual',
+      'xychart-beta': 'Gráfico de datos', quadrantchart: 'Gráfico de cuadrantes',
+      sankey: 'Diagrama de flujo de datos', 'sankey-beta': 'Diagrama de flujo de datos',
+      'block-beta': 'Diagrama de bloques', classdiagram: 'Diagrama de clases', erdiagram: 'Diagrama de entidades'
+    };
+    return nombres[primera] || 'Esquema conceptual';
+  }
+
+  function descargarDiagrama(btn) {
+    const cont = btn.closest('.diagrama-container');
+    const svg = cont && cont.querySelector('svg');
+    if (!svg) { btn.textContent = 'Sin SVG'; return; }
+    const clon = svg.cloneNode(true);
+    clon.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    const blob = new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n' + clon.outerHTML], { type: 'image/svg+xml;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'diagrama.svg';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+  }
+
+  function sanearMermaid(codigo) {
+    const lineas = (codigo || '').split(/\r?\n/);
+    if (!/^\s*mindmap\b/.test(lineas[0] || '')) return codigo;
+    const salida = [lineas[0]];
+    for (let k = 1; k < lineas.length; k++) {
+      const linea = lineas[k];
+      const sub = linea.match(/^(\s*)subgraph\b\s*(.*)$/);
+      if (sub) {
+        const titulo = (sub[2] || '').replace(/[#*_`|\[\](){}<>":;]/g, ' ').replace(/\s+/g, ' ').trim();
+        if (titulo) salida.push(sub[1] + titulo);
+        continue;
+      }
+      if (/^\s*end\s*$/.test(linea) || linea.indexOf('-->') >= 0) continue;
+      salida.push(linea);
+    }
+    return salida.join('\n');
+  }
+
+  let colaDiagramas = Promise.resolve();
+
+  function renderizarDiagramas(contenedor) {
+    if (!window.mermaid) return colaDiagramas;
+    colaDiagramas = colaDiagramas.then(() => pintarDiagramas(contenedor)).catch(() => {});
+    return colaDiagramas;
+  }
+
+  async function pintarDiagramas(contenedor) {
+    if (!window.mermaid) return;
+    inicializarMermaid();
+    const nodos = Array.from((contenedor || document).querySelectorAll('.mermaid:not([data-processed="true"])'));
+    for (const nodo of nodos) {
+      nodo.dataset.processed = 'true';
+      const caja = nodo.closest('.diagrama-container');
+      const crudo = ((caja && caja.querySelector('.mermaid-raw') && caja.querySelector('.mermaid-raw').textContent) || nodo.textContent || '').trim();
+      if (!crudo) continue;
+      try {
+        const salida = await mermaid.render('svg_' + Math.random().toString(36).slice(2, 10), crudo);
+        nodo.innerHTML = salida.svg;
+      } catch (e) {
+        console.warn('Mermaid inválido:', e);
+        nodo.classList.remove('mermaid');
+        const error = document.createElement('div');
+        error.className = 'diagrama-error';
+        const titulo = document.createElement('b');
+        titulo.textContent = 'No se pudo dibujar el diagrama.';
+        const nota = document.createElement('div');
+        nota.textContent = 'Podés copiar el código con el botón "Copiar código" y corregirlo.';
+        error.appendChild(titulo);
+        error.appendChild(nota);
+        nodo.textContent = '';
+        nodo.appendChild(error);
+      }
+    }
+  }
+
+  function copiarGrafico(btn) {
+    const cont = btn.closest('.diagrama-container');
+    const crudo = cont && cont.querySelector('.grafico-raw');
+    if (!crudo) return;
+    navigator.clipboard.writeText(crudo.textContent).then(() => {
+      const orig = btn.textContent;
+      btn.textContent = '✓ Datos copiados';
+      setTimeout(() => { btn.textContent = orig; }, 1800);
+    }).catch(() => { btn.textContent = 'Error'; });
+  }
+
+  function parsearEspec(texto) {
+    const t = (texto || '').trim().replace(/^```[a-z]*\s*/i, '').replace(/```\s*$/, '').trim();
+    const intentos = [t, t.replace(/,\s*([}\]])/g, '$1'), t.replace(/'/g, '"').replace(/,\s*([}\]])/g, '$1')];
+    for (const intento of intentos) {
+      try {
+        const obj = JSON.parse(intento);
+        if (obj && typeof obj === 'object' && !Array.isArray(obj)) return obj;
+      } catch (e) { /* prueba la siguiente variante */ }
+    }
+    return null;
+  }
+
+  function num(v, def) {
+    const n = Number(v);
+    return isFinite(n) ? n : def;
+  }
+
+  function fmt(v) {
+    if (!isFinite(v)) return '0';
+    if (v !== 0 && Math.abs(v) < 0.001) return v.toExponential(1);
+    const r = Math.abs(v) >= 100 ? Math.round(v) : Math.round(v * 100) / 100;
+    return String(r);
+  }
+
+  function escXml(t) {
+    return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function puntosDe(item) {
+    if (Array.isArray(item)) {
+      return item.map(p => Array.isArray(p) ? [num(p[0], 0), num(p[1], 0)] : [num(p.x, 0), num(p.y, 0)]);
+    }
+    if (item && Array.isArray(item.xs) && Array.isArray(item.ys)) {
+      return item.xs.map((x, i) => [num(x, 0), num(item.ys[i], 0)]);
+    }
+    return [];
+  }
+
+  function datosDelGrafico(espec) {
+    const tipo = String(espec.tipo || '').toLowerCase();
+    if (tipo === 'barras' || tipo === 'espectro') {
+      const categorias = (espec.categorias || espec.categories || []).map(String);
+      const valores = (espec.valores || espec.values || []).map(v => num(v, 0));
+      if (!categorias.length || !valores.length) throw new Error('Faltan categorias o valores.');
+      return { tipo: 'barras', categorias, valores, unit: espec.unidad || '', titulo: espec.titulo || '' };
+    }
+    const amp = num(espec.amplitud, 1);
+    const ciclos = Math.max(0.5, Math.min(20, num(espec.ciclos, 2)));
+    const freq = Math.max(0.001, num(espec.frecuencia, 50));
+    const periodo = 1000 / freq;
+    if (tipo === 'senoidal') {
+      const fase = num(espec.fase, 0) * Math.PI / 180;
+      const offset = num(espec.offset, 0);
+      const puntos = [];
+      for (let i = 0; i <= 240; i++) {
+        const t = i / 240 * ciclos * periodo;
+        puntos.push([t, offset + amp * Math.sin(2 * Math.PI * t / periodo + fase)]);
+      }
+      return { tipo: 'lineas', series: [{ nombre: espec.titulo || 'Señal', puntos }], xUnit: 'tiempo (ms)', yUnit: espec.unidad || 'V', titulo: espec.titulo || '' };
+    }
+    if (tipo === 'pwm') {
+      const duty = Math.max(0, Math.min(100, num(espec.ciclo, num(espec.duty, 50)))) / 100;
+      const puntos = [];
+      for (let c = 0; c < ciclos; c++) {
+        const t0 = c * periodo;
+        puntos.push([t0, amp], [t0 + duty * periodo, amp], [t0 + duty * periodo, 0], [(c + 1) * periodo, 0]);
+        if (c < ciclos - 1) puntos.push([(c + 1) * periodo, amp]);
+      }
+      return { tipo: 'lineas', series: [{ nombre: espec.titulo || 'PWM', puntos }], xUnit: 'tiempo (ms)', yUnit: espec.unidad || 'V', titulo: espec.titulo || '' };
+    }
+    if (tipo === 'rc') {
+      const tau = Math.max(0.001, num(espec.tau_ms, num(espec.tau, 10)));
+      const dur = Math.max(tau, num(espec.duracion_ms, tau * 5));
+      const descarga = String(espec.modo || '').toLowerCase().includes('descarga');
+      const puntos = [];
+      for (let i = 0; i <= 240; i++) {
+        const t = i / 240 * dur;
+        puntos.push([t, amp * (descarga ? Math.exp(-t / tau) : 1 - Math.exp(-t / tau))]);
+      }
+      return { tipo: 'lineas', series: [{ nombre: espec.titulo || (descarga ? 'Descarga' : 'Carga') , puntos }], xUnit: 'tiempo (ms)', yUnit: espec.unidad || 'V', titulo: espec.titulo || '' };
+    }
+    if (tipo === 'rectificador') {
+      const modo = String(espec.modo || 'media_onda').toLowerCase();
+      const completa = modo.includes('completa') || modo.includes('puente');
+      const caida = num(espec.caida, 0.7);
+      const tau = Math.max(0, num(espec.filtro_ms, 0));
+      const muestras = Math.max(240, Math.round(ciclos * 240));
+      const dt = ciclos * periodo / muestras;
+      const puntos = [];
+      let vout = 0;
+      for (let i = 0; i <= muestras; i++) {
+        const t = i * dt;
+        const vin = amp * Math.sin(2 * Math.PI * t / periodo);
+        let rect = completa ? Math.abs(vin) - caida * (modo.includes('puente') ? 2 : 1) : Math.max(0, vin - caida);
+        rect = Math.max(0, rect);
+        if (tau > 0) {
+          vout = Math.max(rect, vout * Math.exp(-dt / tau));
+          rect = vout;
+        }
+        puntos.push([t, rect]);
+      }
+      return { tipo: 'lineas', series: [{ nombre: espec.titulo || 'Salida rectificada', puntos }], xUnit: 'tiempo (ms)', yUnit: espec.unidad || 'V', titulo: espec.titulo || '' };
+    }
+    if (tipo === 'zener') {
+      const vz = num(espec.vz, 5.1);
+      const vf = num(espec.vf, 0.7);
+      const puntos = [];
+      for (let i = 0; i <= 240; i++) {
+        const t = i / 240 * ciclos * periodo;
+        const vin = amp * Math.sin(2 * Math.PI * t / periodo);
+        puntos.push([t, Math.max(Math.min(vin, vz), -vf)]);
+      }
+      return { tipo: 'lineas', series: [{ nombre: espec.titulo || 'Salida Zener', puntos }], xUnit: 'tiempo (ms)', yUnit: espec.unidad || 'V', titulo: espec.titulo || '' };
+    }
+    if (tipo === 'recortador' || tipo === 'recorte') {
+      const sup = num(espec.limite_superior, num(espec.limite, amp * 0.6));
+      const inf = num(espec.limite_inferior, NaN);
+      const puntos = [];
+      for (let i = 0; i <= 240; i++) {
+        const t = i / 240 * ciclos * periodo;
+        let y = Math.min(amp * Math.sin(2 * Math.PI * t / periodo), sup);
+        if (isFinite(inf)) y = Math.max(y, inf);
+        puntos.push([t, y]);
+      }
+      return { tipo: 'lineas', series: [{ nombre: espec.titulo || 'Salida recortada', puntos }], xUnit: 'tiempo (ms)', yUnit: espec.unidad || 'V', titulo: espec.titulo || '' };
+    }
+    const series = [];
+    if (Array.isArray(espec.series)) {
+      espec.series.forEach((s, i) => {
+        const pts = puntosDe(s && (s.puntos || s));
+        if (pts.length) series.push({ nombre: (s && s.nombre) || ('Serie ' + (i + 1)), puntos: pts });
+      });
+    } else {
+      const pts = puntosDe(espec.puntos || espec.points);
+      if (pts.length) series.push({ nombre: espec.titulo || 'Serie', puntos: pts });
+    }
+    if (!series.length) throw new Error('Formato desconocido. Usa tipo senoidal, pwm, rc, lineas o barras.');
+    return { tipo: 'lineas', series, xUnit: espec.unidadX || espec.unidad_x || 'x', yUnit: espec.unidadY || espec.unidad_y || espec.unidad || '', titulo: espec.titulo || '' };
+  }
+
+  function graficoASvg(espec) {
+    const datos = datosDelGrafico(espec);
+    const W = 680, H = 340, ml = 64, mr = 20, mt = 46, mb = 50;
+    const colores = ['#D97724', '#2A9D8F', '#5C5044', '#C44536', '#7B6D8D'];
+    const fuente = "font-family:'Segoe UI',system-ui,sans-serif";
+    const piezas = [];
+    piezas.push('<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg">');
+    piezas.push('<rect width="' + W + '" height="' + H + '" fill="#FFFFFF"/>');
+    if (datos.titulo) piezas.push('<text x="' + (W / 2) + '" y="22" text-anchor="middle" font-size="14" font-weight="700" fill="#3A322A" ' + fuente + '>' + escXml(datos.titulo) + '</text>');
+
+    if (datos.tipo === 'barras') {
+      const maxV = Math.max.apply(null, datos.valores.concat([0]));
+      const minV = Math.min.apply(null, datos.valores.concat([0]));
+      const rango = (maxV - minV) || 1;
+      const anchoUtil = W - ml - mr;
+      const paso = anchoUtil / datos.categorias.length;
+      const anchoBarra = Math.min(52, paso * 0.6);
+      const escY = v => mt + (maxV - v) / rango * (H - mt - mb);
+      for (let g = 0; g <= 4; g++) {
+        const valor = maxV - rango * g / 4;
+        const y = escY(valor);
+        piezas.push('<line x1="' + ml + '" y1="' + y + '" x2="' + (W - mr) + '" y2="' + y + '" stroke="#EAE3D5" stroke-width="1"/>');
+        piezas.push('<text x="' + (ml - 8) + '" y="' + (y + 4) + '" text-anchor="end" font-size="10" fill="#6E6052" ' + fuente + '>' + escXml(fmt(valor)) + '</text>');
+      }
+      if (datos.unit) piezas.push('<text x="' + (ml - 8) + '" y="' + (mt - 10) + '" text-anchor="end" font-size="10" fill="#6E6052" ' + fuente + '>' + escXml(datos.unit) + '</text>');
+      datos.valores.forEach((v, i) => {
+        const x = ml + paso * i + (paso - anchoBarra) / 2;
+        const y0 = escY(0), y1 = escY(v);
+        piezas.push('<rect x="' + x + '" y="' + Math.min(y0, y1) + '" width="' + anchoBarra + '" height="' + Math.abs(y0 - y1) + '" rx="4" fill="' + colores[i % colores.length] + '"/>');
+        piezas.push('<text x="' + (x + anchoBarra / 2) + '" y="' + (Math.min(y0, y1) - 5) + '" text-anchor="middle" font-size="10" font-weight="700" fill="#3A322A" ' + fuente + '>' + escXml(fmt(v)) + '</text>');
+        piezas.push('<text x="' + (x + anchoBarra / 2) + '" y="' + (H - mb + 18) + '" text-anchor="middle" font-size="10" fill="#5C5044" ' + fuente + '>' + escXml(datos.categorias[i]) + '</text>');
+      });
+      piezas.push('<line x1="' + ml + '" y1="' + escY(0) + '" x2="' + (W - mr) + '" y2="' + escY(0) + '" stroke="#8C7B6B" stroke-width="1.2"/>');
+      piezas.push('<line x1="' + ml + '" y1="' + mt + '" x2="' + ml + '" y2="' + (H - mb) + '" stroke="#8C7B6B" stroke-width="1.2"/>');
+      piezas.push('</svg>');
+      return piezas.join('');
+    }
+
+    let xMin = Infinity, xMax = -Infinity, yMin = Infinity, yMax = -Infinity;
+    datos.series.forEach(s => s.puntos.forEach(p => {
+      if (isFinite(p[0])) { xMin = Math.min(xMin, p[0]); xMax = Math.max(xMax, p[0]); }
+      if (isFinite(p[1])) { yMin = Math.min(yMin, p[1]); yMax = Math.max(yMax, p[1]); }
+    }));
+    if (!isFinite(xMin)) throw new Error('No hay puntos validos.');
+    if (xMax === xMin) xMax = xMin + 1;
+    if (yMax === yMin) { yMax = yMin + 1; yMin = yMin - 1; }
+    const margenY = (yMax - yMin) * 0.08;
+    yMax += margenY;
+    yMin -= margenY;
+    const escX = x => ml + (x - xMin) / (xMax - xMin) * (W - ml - mr);
+    const escY = y => mt + (yMax - y) / (yMax - yMin) * (H - mt - mb);
+    for (let g = 0; g <= 4; g++) {
+      const valor = yMax - (yMax - yMin) * g / 4;
+      const y = escY(valor);
+      piezas.push('<line x1="' + ml + '" y1="' + y + '" x2="' + (W - mr) + '" y2="' + y + '" stroke="#EAE3D5" stroke-width="1"/>');
+      piezas.push('<text x="' + (ml - 8) + '" y="' + (y + 4) + '" text-anchor="end" font-size="10" fill="#6E6052" ' + fuente + '>' + escXml(fmt(valor)) + '</text>');
+    }
+    for (let g = 0; g <= 5; g++) {
+      const valor = xMin + (xMax - xMin) * g / 5;
+      const x = escX(valor);
+      piezas.push('<line x1="' + x + '" y1="' + mt + '" x2="' + x + '" y2="' + (H - mb) + '" stroke="#F3EDE2" stroke-width="1"/>');
+      piezas.push('<text x="' + x + '" y="' + (H - mb + 18) + '" text-anchor="middle" font-size="10" fill="#5C5044" ' + fuente + '>' + escXml(fmt(valor)) + '</text>');
+    }
+    if (yMin < 0 && yMax > 0) piezas.push('<line x1="' + ml + '" y1="' + escY(0) + '" x2="' + (W - mr) + '" y2="' + escY(0) + '" stroke="#B9AA98" stroke-dasharray="4 3"/>');
+    if (datos.yUnit) piezas.push('<text x="' + (ml - 8) + '" y="' + (mt - 10) + '" text-anchor="end" font-size="10" fill="#6E6052" ' + fuente + '>' + escXml(datos.yUnit) + '</text>');
+    if (datos.xUnit) piezas.push('<text x="' + (W - mr) + '" y="' + (H - 12) + '" text-anchor="end" font-size="10" fill="#6E6052" ' + fuente + '>' + escXml(datos.xUnit) + '</text>');
+    datos.series.forEach((s, i) => {
+      const d = s.puntos.map((p, k) => (k === 0 ? 'M' : 'L') + escX(p[0]).toFixed(2) + ' ' + escY(p[1]).toFixed(2)).join(' ');
+      piezas.push('<path d="' + d + '" fill="none" stroke="' + colores[i % colores.length] + '" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>');
+    });
+    if (datos.series.length > 1) {
+      datos.series.forEach((s, i) => {
+        const y = mt + 12 + i * 16;
+        piezas.push('<line x1="' + (W - 170) + '" y1="' + (y - 4) + '" x2="' + (W - 152) + '" y2="' + (y - 4) + '" stroke="' + colores[i % colores.length] + '" stroke-width="3"/>');
+        piezas.push('<text x="' + (W - 146) + '" y="' + y + '" font-size="10" fill="#5C5044" ' + fuente + '>' + escXml(s.nombre) + '</text>');
+      });
+    }
+    piezas.push('<line x1="' + ml + '" y1="' + mt + '" x2="' + ml + '" y2="' + (H - mb) + '" stroke="#8C7B6B" stroke-width="1.2"/>');
+    piezas.push('<line x1="' + ml + '" y1="' + (H - mb) + '" x2="' + (W - mr) + '" y2="' + (H - mb) + '" stroke="#8C7B6B" stroke-width="1.2"/>');
+    piezas.push('</svg>');
+    return piezas.join('');
+  }
+
+  const LAB_DEFS = {
+    senoidal: {
+      campos: [
+        { k: 'amplitud', l: 'Amplitud', u: 'V', min: 1, max: 350, step: 1, def: 311 },
+        { k: 'frecuencia', l: 'Frecuencia', u: 'Hz', min: 1, max: 2000, step: 1, def: 50 },
+        { k: 'ciclos', l: 'Ciclos visibles', u: '', min: 1, max: 6, step: 1, def: 2 }
+      ]
+    },
+    pwm: {
+      campos: [
+        { k: 'amplitud', l: 'Amplitud', u: 'V', min: 1, max: 24, step: 0.5, def: 5 },
+        { k: 'frecuencia', l: 'Frecuencia', u: 'Hz', min: 50, max: 5000, step: 50, def: 1000 },
+        { k: 'duty', l: 'Ciclo de trabajo', u: '%', min: 1, max: 99, step: 1, def: 50 },
+        { k: 'ciclos', l: 'Ciclos visibles', u: '', min: 2, max: 8, step: 1, def: 3 }
+      ]
+    },
+    rc: {
+      extra: { k: 'modo', l: 'Modo', opciones: [['carga', 'Carga'], ['descarga', 'Descarga']] },
+      campos: [
+        { k: 'amplitud', l: 'Amplitud', u: 'V', min: 1, max: 24, step: 0.5, def: 5 },
+        { k: 'tau_ms', l: 'Constante tau', u: 'ms', min: 1, max: 2000, step: 1, def: 10 },
+        { k: 'duracion_ms', l: 'Duracion', u: 'ms', min: 10, max: 10000, step: 10, def: 50 }
+      ]
+    },
+    rectificador: {
+      extra: { k: 'modo', l: 'Modo', opciones: [['media_onda', 'Media onda'], ['onda_completa', 'Onda completa']] },
+      campos: [
+        { k: 'amplitud', l: 'Amplitud de entrada', u: 'V', min: 5, max: 350, step: 1, def: 17 },
+        { k: 'frecuencia', l: 'Frecuencia', u: 'Hz', min: 50, max: 60, step: 10, def: 50 },
+        { k: 'ciclos', l: 'Ciclos visibles', u: '', min: 2, max: 6, step: 1, def: 3 },
+        { k: 'caida', l: 'Caida de diodos', u: 'V', min: 0.3, max: 2, step: 0.1, def: 0.7 },
+        { k: 'filtro_ms', l: 'Filtro (0 = sin filtro)', u: 'ms', min: 0, max: 50, step: 1, def: 0 }
+      ]
+    },
+    zener: {
+      campos: [
+        { k: 'amplitud', l: 'Amplitud de entrada', u: 'V', min: 5, max: 50, step: 1, def: 12 },
+        { k: 'frecuencia', l: 'Frecuencia', u: 'Hz', min: 50, max: 60, step: 10, def: 50 },
+        { k: 'ciclos', l: 'Ciclos visibles', u: '', min: 2, max: 6, step: 1, def: 2 },
+        { k: 'vz', l: 'Tension zener', u: 'V', min: 3, max: 24, step: 0.1, def: 5.1 }
+      ]
+    },
+    recortador: {
+      campos: [
+        { k: 'amplitud', l: 'Amplitud de entrada', u: 'V', min: 1, max: 24, step: 0.5, def: 5 },
+        { k: 'frecuencia', l: 'Frecuencia', u: 'Hz', min: 50, max: 5000, step: 50, def: 1000 },
+        { k: 'ciclos', l: 'Ciclos visibles', u: '', min: 2, max: 6, step: 1, def: 3 },
+        { k: 'limite_superior', l: 'Limite superior', u: 'V', min: 0.5, max: 20, step: 0.1, def: 2.7 },
+        { k: 'limite_inferior', l: 'Limite inferior', u: 'V', min: -20, max: 0, step: 0.1, def: -0.7 }
+      ]
+    }
+  };
+  let labSpec = null;
+
+  function abrirLab() {
+    document.getElementById('lab-modal').classList.add('abierto');
+    if (!labSpec) labCambiarTipo(document.getElementById('lab-tipo').value);
+  }
+
+  function cerrarLab() {
+    document.getElementById('lab-modal').classList.remove('abierto');
+  }
+
+  function labCambiarTipo(tipo) {
+    const def = LAB_DEFS[tipo] || LAB_DEFS.senoidal;
+    labSpec = { tipo: tipo, unidad: 'V' };
+    def.campos.forEach(c => { labSpec[c.k] = c.def; });
+    if (def.extra) labSpec[def.extra.k] = def.extra.opciones[0][0];
+    labConstruirControles(def);
+    labRedibujar();
+  }
+
+  function labConstruirControles(def) {
+    const cont = document.getElementById('lab-controles');
+    cont.innerHTML = '';
+    if (def.extra) {
+      const et = document.createElement('label');
+      et.className = 'lab-control';
+      const cab = document.createElement('span');
+      cab.textContent = def.extra.l;
+      const sel = document.createElement('select');
+      def.extra.opciones.forEach(function (par) {
+        const o = document.createElement('option');
+        o.value = par[0];
+        o.textContent = par[1];
+        sel.appendChild(o);
+      });
+      sel.value = labSpec[def.extra.k];
+      sel.onchange = function () { labSpec[def.extra.k] = sel.value; labRedibujar(); };
+      et.appendChild(cab); et.appendChild(sel);
+      cont.appendChild(et);
+    }
+    def.campos.forEach(function (c) {
+      const et = document.createElement('label');
+      et.className = 'lab-control';
+      const cab = document.createElement('span');
+      const pintar = function (v) {
+        cab.innerHTML = escaparHtml(c.l) + ' <b>' + v + (c.u ? ' ' + c.u : '') + '</b>';
+      };
+      pintar(labSpec[c.k]);
+      const rango = document.createElement('input');
+      rango.type = 'range';
+      rango.min = c.min; rango.max = c.max; rango.step = c.step;
+      rango.value = labSpec[c.k];
+      rango.oninput = function () {
+        labSpec[c.k] = Number(rango.value);
+        pintar(rango.value);
+        labRedibujar();
+      };
+      et.appendChild(cab); et.appendChild(rango);
+      cont.appendChild(et);
+    });
+  }
+
+  function labTitulo() {
+    const s = labSpec;
+    if (s.tipo === 'senoidal') return 'Senoidal ' + s.amplitud + ' V, ' + s.frecuencia + ' Hz';
+    if (s.tipo === 'pwm') return 'PWM ' + s.duty + '% a ' + s.frecuencia + ' Hz';
+    if (s.tipo === 'rc') return 'RC ' + (s.modo === 'descarga' ? 'descarga' : 'carga') + ', tau ' + s.tau_ms + ' ms';
+    if (s.tipo === 'rectificador') return (s.modo === 'onda_completa' ? 'Onda completa' : 'Media onda') + ', ' + s.amplitud + ' V pico';
+    if (s.tipo === 'zener') return 'Zener ' + s.vz + ' V';
+    if (s.tipo === 'recortador') return 'Recorte ' + s.limite_inferior + ' / +' + s.limite_superior + ' V';
+    return 'Senal';
+  }
+
+  function labRedibujar() {
+    const cont = document.getElementById('lab-grafico');
+    if (!cont || !labSpec) return;
+    try {
+      cont.innerHTML = graficoASvg(Object.assign({}, labSpec, { titulo: labTitulo() }));
+    } catch (e) {
+      cont.innerHTML = '<div class="diagrama-error"><b>No se pudo dibujar: ' + escaparHtml(e.message) + '</b></div>';
+    }
+  }
+
+  function labCopiar() {
+    if (!labSpec) return;
+    const datos = JSON.stringify(labSpec);
+    const listo = function () { actualizarEstado('Datos del laboratorio copiados', false); };
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(datos).then(listo).catch(function () {});
+    }
+  }
+
+  function labDescargar() {
+    const svg = document.querySelector('#lab-grafico svg');
+    if (!svg || !labSpec) return;
+    const blob = new Blob([svg.outerHTML], { type: 'image/svg+xml' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'senal_' + labSpec.tipo + '.svg';
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  }
+
+  function labInsertar() {
+    if (!labSpec) return;
+    addMsg('Laboratorio', '```datos\n' + JSON.stringify(labSpec) + '\n```');
+    cerrarLab();
+  }
+
+  function renderizarGraficos(contenedor) {
+    const nodos = Array.from((contenedor || document).querySelectorAll('.grafico-datos:not([data-processed="true"])'));
+    nodos.forEach(nodo => {
+      nodo.dataset.processed = 'true';
+      const caja = nodo.closest('.diagrama-container');
+      const crudo = ((caja && caja.querySelector('.grafico-raw') && caja.querySelector('.grafico-raw').textContent) || nodo.textContent || '').trim();
+      try {
+        const espec = parsearEspec(crudo);
+        if (!espec) throw new Error('los datos no son JSON valido');
+        nodo.innerHTML = graficoASvg(espec);
+        if (espec.titulo) {
+          const etiqueta = caja && caja.querySelector('.diagrama-header span');
+          if (etiqueta) etiqueta.textContent = '📈 ' + espec.titulo;
+        }
+      } catch (e) {
+        nodo.textContent = '';
+        const error = document.createElement('div');
+        error.className = 'diagrama-error';
+        const titulo = document.createElement('b');
+        titulo.textContent = 'No se pudo dibujar el grafico: ' + e.message;
+        const nota = document.createElement('div');
+        nota.textContent = 'Los datos quedaron guardados abajo para copiarlos o corregirlos.';
+        const pre = document.createElement('pre');
+        pre.textContent = crudo;
+        error.appendChild(titulo);
+        error.appendChild(nota);
+        error.appendChild(pre);
+        nodo.appendChild(error);
+      }
+    });
+  }
+
+  function formatearInline(txt) {
+    const inline = [];
+    txt = txt.replace(/`([^`\n]+)`/g, (m, c) => {
+      inline.push(c);
+      return '%%IC' + (inline.length - 1) + '%%';
+    });
+    txt = txt.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
+    txt = txt.replace(/__([^_\n]+)__/g, '<strong>$1</strong>');
+    txt = txt.replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
+    txt = txt.replace(/(^|[^\w])_([^_\n]+)_(?!\w)/g, '$1<em>$2</em>');
+    inline.forEach((c, i) => {
+      txt = txt.replace('%%IC' + i + '%%', '<code class="inline-code">' + escaparHtml(c) + '</code>');
+    });
+    return txt;
+  }
+
+  function renderTabla(filas) {
+    const dividir = (linea) => linea.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim());
+    const cabecera = dividir(filas[0]);
+    let html = '<table><thead><tr>' + cabecera.map(c => '<th>' + formatearInline(c) + '</th>').join('') + '</tr></thead><tbody>';
+    for (let i = 1; i < filas.length; i++) {
+      const celdas = dividir(filas[i]);
+      html += '<tr>' + cabecera.map((_, j) => '<td>' + formatearInline(celdas[j] || '') + '</td>').join('') + '</tr>';
+    }
+    return html + '</tbody></table>';
+  }
+
+  function renderMarkdown(md, enCurso) {
+    if (!md) return '';
+    const diagramas = [], graficos = [], bloques = [], tablas = [];
+    let texto = md;
+
+    texto = texto.replace(/```mermaid\r?\n([\s\S]*?)```/gi, (match, code) => {
+      const id = '@@DIA' + diagramas.length + '@@';
+      diagramas.push(sanearMermaid(code.trim()));
+      return id;
+    });
+
+    texto = texto.replace(/```(?:datos|grafico|gráfico|chart)\r?\n([\s\S]*?)```/gi, (match, code) => {
+      const id = '@@GRA' + graficos.length + '@@';
+      graficos.push(code.trim());
+      return id;
+    });
+
+    texto = texto.replace(/```([a-zA-Z0-9_+-]*)[ \t]*\r?\n([\s\S]*?)```/g, (match, lang, code) => {
+      const limpio = code.trim();
+      const idioma = (lang || '').toLowerCase();
+      if ((idioma === 'json' || idioma === '') && /"tipo"\s*:\s*"(senoidal|pwm|rc|barras|espectro|lineas|rectificador|zener|recortador|recorte)"/i.test(limpio)) {
+        const idGrafico = '@@GRA' + graficos.length + '@@';
+        graficos.push(limpio);
+        return idGrafico;
+      }
+      const id = '@@COD' + bloques.length + '@@';
+      bloques.push({ lang: lang || 'codigo', code: limpio });
+      return id;
+    });
+
+    texto = escaparHtml(texto);
+
+    // Tablas: se retiran antes de las reglas de linea y se reinsertan al final
+    const lineas = texto.split('\n');
+    const salida = [];
+    let i = 0;
+    while (i < lineas.length) {
+      const actual = lineas[i];
+      const siguiente = lineas[i + 1] || '';
+      const esFila = /\|/.test(actual) && actual.trim() && !/^@@/.test(actual.trim()) && !/^&gt;/.test(actual.trim());
+      const esSeparador = /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)+\|?\s*$/.test(siguiente);
+      if (esFila && esSeparador) {
+        const filas = [actual];
+        let j = i + 2;
+        while (j < lineas.length && /\|/.test(lineas[j]) && lineas[j].trim() && !/^@@/.test(lineas[j].trim())) {
+          filas.push(lineas[j]);
+          j++;
+        }
+        const id = '@@TAB' + tablas.length + '@@';
+        tablas.push(filas);
+        salida.push(id);
+        i = j;
+      } else {
+        salida.push(actual);
+        i++;
+      }
+    }
+    texto = salida.join('\n');
+
+    // Titulos
+    texto = texto.replace(/^#### (.*?)$/gm, '<h4>$1</h4>');
+    texto = texto.replace(/^### (.*?)$/gm, '<h3>$1</h3>');
+    texto = texto.replace(/^## (.*?)$/gm, '<h2>$1</h2>');
+    texto = texto.replace(/^# (.*?)$/gm, '<h1>$1</h1>');
+
+    // Formato inline linea por linea (sin cruzar saltos)
+    texto = texto.split('\n').map(linea => {
+      const limpia = linea.trim();
+      if (!limpia || /^<h[1-4]>/.test(limpia) || /^@@/.test(limpia) || /^&gt;/.test(limpia)) return linea;
+      return formatearInline(linea);
+    }).join('\n');
+
+    // Citas
+    texto = texto.replace(/^&gt; (.*?)$/gm, '<blockquote>$1</blockquote>');
+
+    // Listas ordenadas y sin ordenar
+    texto = texto.replace(/^\s*[-*]\s+(.*?)$/gm, '<li class="ul">$1</li>');
+    texto = texto.replace(/^\s*\d+[.)]\s+(.*?)$/gm, '<li class="ol">$1</li>');
+    const agruparListas = (t, clase, tag) => {
+      const patron = new RegExp('^<li class="' + clase + '">.*</li>$');
+      const lineas = t.split('\n');
+      const salida = [];
+      let buffer = [];
+      const cerrar = () => {
+        if (!buffer.length) return;
+        salida.push('<' + tag + '>' + buffer.map(l => l.replace(' class="' + clase + '"', '')).join('') + '</' + tag + '>');
+        buffer = [];
+      };
+      lineas.forEach(linea => {
+        if (patron.test(linea.trim())) buffer.push(linea.trim());
+        else { cerrar(); salida.push(linea); }
+      });
+      cerrar();
+      return salida.join('\n');
+    };
+    texto = agruparListas(texto, 'ul', 'ul');
+    texto = agruparListas(texto, 'ol', 'ol');
+
+    // Saltos
+    texto = texto.replace(/\n\n+/g, '<br><br>');
+    texto = texto.replace(/\n/g, '<br>');
+
+    // Reinsertar tablas
+    tablas.forEach((filas, idx) => {
+      texto = texto.replace('@@TAB' + idx + '@@', renderTabla(filas));
+    });
+
+    // Reinsertar bloques de codigo
+    bloques.forEach((b, idx) => {
+      const resaltado = resaltarCodigo(b.code, b.lang);
+      const htmlBloque = `
+        <div class="code-container">
+          <div class="code-header">
+            <span class="code-lang">${escaparHtml(b.lang)}</span>
+            <button class="btn-copy" onclick="copiarCodigo(this)">📋 Copiar</button>
+          </div>
+          <pre class="code-block"><code>${resaltado}</code></pre>
+        </div>
+      `;
+      texto = texto.replace('@@COD' + idx + '@@', htmlBloque);
+    });
+
+    // Reinsertar diagramas Mermaid
+    diagramas.forEach((code, idx) => {
+      const mId = 'mer_' + Math.random().toString(36).substring(2, 9);
+      const htmlDiagrama = enCurso ? '<div class="diagrama-cargando">Preparando diagrama…</div>' : `
+        <div class="diagrama-container">
+          <div class="diagrama-header">
+            <span>📊 ${nombreDiagrama(code)}</span>
+            <span style="display:flex; gap:6px;">
+              <button class="btn-copy" onclick="descargarDiagrama(this)">⬇ SVG</button>
+              <button class="btn-copy" onclick="copiarDiagrama(this)">📋 Copiar código</button>
+            </span>
+          </div>
+          <div class="mermaid" id="${mId}">${escaparHtml(code)}</div>
+          <div class="mermaid-raw" style="display:none;">${escaparHtml(code)}</div>
+        </div>
+      `;
+      texto = texto.replace('@@DIA' + idx + '@@', htmlDiagrama);
+    });
+
+    // Reinsertar graficos de datos (SVG)
+    graficos.forEach((code, idx) => {
+      const htmlGrafico = enCurso ? '<div class="diagrama-cargando">Preparando gráfico…</div>' : `
+        <div class="diagrama-container">
+          <div class="diagrama-header">
+            <span>📈 Gráfico de datos</span>
+            <span style="display:flex; gap:6px;">
+              <button class="btn-copy" onclick="descargarDiagrama(this)">⬇ SVG</button>
+              <button class="btn-copy" onclick="copiarGrafico(this)">📋 Copiar datos</button>
+            </span>
+          </div>
+          <div class="grafico-datos">${escaparHtml(code)}</div>
+          <div class="grafico-raw" style="display:none;">${escaparHtml(code)}</div>
+        </div>
+      `;
+      texto = texto.replace('@@GRA' + idx + '@@', htmlGrafico);
+    });
+
+    return texto;
+  }
+
+  function iniciarStream(msgId, origen) {
+    const c = document.getElementById('chat');
+    const wrap = document.createElement('div');
+    wrap.className = 'msg';
+    wrap.id = msgId;
+
+    const rem = document.createElement('div');
+    rem.className = 'rem';
+    rem.textContent = origen;
+
+    const cuerpo = document.createElement('div');
+    cuerpo.className = 'msg-cuerpo';
+    cuerpo.innerHTML = '<span class="cursor-stream">▋</span>';
+
+    wrap.appendChild(rem);
+    wrap.appendChild(cuerpo);
+    c.appendChild(wrap);
+    c.scrollTop = c.scrollHeight;
+
+    streamsActivos[msgId] = { texto: '', cuerpo: cuerpo, wrap: wrap, origen: origen };
+    mostrarBotonStop(true);
+  }
+
+  function recibirChunk(msgId, chunk) {
+    const st = streamsActivos[msgId];
+    if (!st) return;
+    st.texto += chunk;
+    if (st.pendiente) return;
+    st.pendiente = setTimeout(() => {
+      st.pendiente = null;
+      if (!streamsActivos[msgId]) return;
+      st.cuerpo.innerHTML = renderMarkdown(st.texto, true) + '<span class="cursor-stream">▋</span>';
+      const c = document.getElementById('chat');
+      c.scrollTop = c.scrollHeight;
+    }, 120);
+  }
+
+  function finalizarStream(r) {
+    const st = streamsActivos[r.msg_id];
+    let cuerpo, wrap;
+    if (st) {
+      if (st.pendiente) clearTimeout(st.pendiente);
+      cuerpo = st.cuerpo;
+      wrap = st.wrap;
+      delete streamsActivos[r.msg_id];
+    } else {
+      wrap = document.createElement('div');
+      wrap.className = 'msg';
+      const rem = document.createElement('div');
+      rem.className = 'rem';
+      rem.textContent = r.origen;
+      cuerpo = document.createElement('div');
+      cuerpo.className = 'msg-cuerpo';
+      wrap.appendChild(rem);
+      wrap.appendChild(cuerpo);
+      document.getElementById('chat').appendChild(wrap);
+    }
+
+    cuerpo.innerHTML = renderMarkdown(r.respuesta);
+
+    if (r.imagen) {
+      contadorImgs++;
+      const id = 'img_' + contadorImgs;
+      bancoImagenes[id] = r.imagen;
+      const caja = document.createElement('div');
+      caja.className = 'caja-img';
+      const im = document.createElement('img');
+      im.className = 'img-doc';
+      im.src = r.imagen;
+      im.title = 'Ampliar';
+      im.addEventListener('click', () => abrirVisor(r.imagen));
+      const bt = document.createElement('button');
+      bt.className = 'btn-mini';
+      bt.textContent = 'Guardar Imagen (.jpg)';
+      bt.addEventListener('click', () => descargarImagen(id));
+      caja.appendChild(im);
+      caja.appendChild(bt);
+      wrap.appendChild(caja);
+    }
+
+    const acciones = document.createElement('div');
+    acciones.className = 'fb-fila';
+
+    if (r.origen !== 'VOS') {
+      const btnAudio = document.createElement('button');
+      btnAudio.className = 'btn-audio';
+      btnAudio.innerHTML = '🔊 Escuchar';
+      btnAudio.onclick = async () => {
+        if (btnAudio.dataset.reproduciendo === '1') {
+          await detenerVoz();
+          btnAudio.innerHTML = '🔊 Escuchar';
+          btnAudio.classList.remove('activo');
+          btnAudio.dataset.reproduciendo = '0';
+        } else {
+          document.querySelectorAll('.btn-audio').forEach(b => {
+            b.innerHTML = '🔊 Escuchar';
+            b.classList.remove('activo');
+            b.dataset.reproduciendo = '0';
+          });
+          await reproducirVoz(r.respuesta);
+          btnAudio.innerHTML = '⏹ Detener audio';
+          btnAudio.classList.add('activo');
+          btnAudio.dataset.reproduciendo = '1';
+        }
+      };
+      acciones.appendChild(btnAudio);
+    }
+
+    if (r.consulta_id) {
+      const si = document.createElement('button');
+      si.className = 'btn-mini';
+      si.textContent = 'Útil';
+      const no = document.createElement('button');
+      no.className = 'btn-mini';
+      no.textContent = 'No útil';
+      si.addEventListener('click', () => enviarFeedback(r.consulta_id, true, r.base || '', acciones));
+      no.addEventListener('click', () => enviarFeedback(r.consulta_id, false, r.base || '', acciones));
+      acciones.appendChild(si);
+      acciones.appendChild(no);
+    }
+
+    if (acciones.children.length > 0) {
+      wrap.appendChild(acciones);
+    }
+
+    renderizarDiagramas(wrap);
+    renderizarGraficos(wrap);
+    const c = document.getElementById('chat');
+    c.scrollTop = c.scrollHeight;
+    mostrarBotonStop(false);
+    cargarTemas();
+    bibStats();
+    refreshAuto();
+  }
+
+  function mostrarBotonStop(activo) {
+    const bStop = document.getElementById('b-stop');
+    if (bStop) bStop.style.display = activo ? 'block' : 'none';
+    ['b1', 'b2', 'b3'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.disabled = activo;
+    });
+  }
+
+  async function cancelarGeneracion() {
+    await pywebview.api.cancelar_generacion();
+    mostrarBotonStop(false);
+  }
+
+  async function cambiarRangoQoder() { const msg = await pywebview.api.ajustar_rango_qoder(document.getElementById('sel-rango').value); actualizarEstado(msg, false); }
+  function abrirVisor(src) { document.getElementById('visor-img').src = src; document.getElementById('visor-modal').style.display = 'flex'; }
+  async function descargarImagen(idImg) { const d = bancoImagenes[idImg]; if (!d) return; const m = await pywebview.api.guardar_imagen_disco(d); if (m) addMsg('SISTEMA', m); }
+  function actualizarEstado(txt, act) { document.getElementById('txt-estado').innerText = txt; const l = document.getElementById('luz-estado'); act ? l.classList.add('trabajando') : l.classList.remove('trabajando'); }
+  function aplicarT() { const img = document.getElementById('foto-usuario'); if (!img) return; img.style.transform = `translate(${document.getElementById('sl-x').value}px,${document.getElementById('sl-y').value}px) scale(${document.getElementById('sl-zoom').value/100})`; }
+  function actualizarEncuadre(g) { aplicarT(); if (g && window.pywebview && window.pywebview.api) pywebview.api.guardar_ajuste_avatar(parseInt(document.getElementById('sl-zoom').value), parseInt(document.getElementById('sl-x').value), parseInt(document.getElementById('sl-y').value)); }
+  function centrarFoto() { document.getElementById('sl-zoom').value = 100; document.getElementById('sl-x').value = 0; document.getElementById('sl-y').value = 0; actualizarEncuadre(true); }
+  function mostrarImg(p) { if (p && p.img) { document.getElementById('avatar-box').innerHTML = `<img id="foto-usuario" src="${p.img}">`; document.getElementById('sl-zoom').value = p.zoom||100; document.getElementById('sl-x').value = p.x||0; document.getElementById('sl-y').value = p.y||0; aplicarT(); } }
+  
+  const med = document.getElementById('medallon-area');
+  med.addEventListener('mousedown', e => { arr = true; ix = e.clientX - parseInt(document.getElementById('sl-x').value); iy = e.clientY - parseInt(document.getElementById('sl-y').value); });
+  window.addEventListener('mousemove', e => { if (!arr) return; document.getElementById('sl-x').value = Math.max(-80, Math.min(80, e.clientX - ix)); document.getElementById('sl-y').value = Math.max(-80, Math.min(80, e.clientY - iy)); aplicarT(); });
+  window.addEventListener('mouseup', () => { if (arr) { arr = false; actualizarEncuadre(true); } });
+  
+  async function init() {
+    if (iniciado) return;
+    if (!window.pywebview || !window.pywebview.api) { setTimeout(init, 150); return; }
+    iniciado = true;
+    inicializarMermaid();
+    mostrarImg(await pywebview.api.obtener_perfil());
+    await selEsp('idiomas');
+    refreshAuto();
+    setInterval(refreshAuto, 20000);
+  }
+  window.addEventListener('pywebviewready', init);
+  window.onload = () => setTimeout(init, 250);
+
+  async function cambiarFoto() { const p = await pywebview.api.elegir_avatar(); if (p) mostrarImg(p); }
+  function actualizarAuto(s) {
+    if (!s) return;
+    document.getElementById('chk-auto').checked = !!s.autonomo;
+    document.getElementById('auto-resumen').textContent = 'Cola ' + s.cola + ' · Hoy ' + (s.tareas_hoy || 0) + '/' + s.presupuesto;
+    const srv = s.servidor === 'activo' ? 'activo :' + s.puerto : s.servidor;
+    document.getElementById('srv-info').textContent = 'Cerebro ' + srv + ' · ' + s.proveedor;
+  }
+  async function refreshAuto() { actualizarAuto(await pywebview.api.estado_autonomia()); }
+  async function cambiarAuto(activo) { try { actualizarAuto(await pywebview.api.set_autonomo(activo)); } catch (e) { actualizarEstado('No se pudo cambiar el modo autónomo', false); } }
+
+  async function cargarRepasoHoy() {
+    const lista = document.getElementById('repaso-lista');
+    const cuenta = document.getElementById('repaso-cuenta');
+    const prox = document.getElementById('repaso-proximos');
+    if (!lista || !cuenta) return;
+    try {
+      const e = await pywebview.api.estudio_estado(areaActiva);
+      const vencidos = e.vencidos || [];
+      cuenta.textContent = vencidos.length;
+      prox.textContent = 'Próximos: ' + ((e.proximos || []).length);
+      lista.innerHTML = '';
+      if (!vencidos.length) {
+        const v = document.createElement('span');
+        v.className = 'repaso-vacio';
+        v.textContent = 'Sin repasos para hoy.';
+        lista.appendChild(v);
+        return;
+      }
+      vencidos.slice(0, 3).forEach(r => {
+        const b = document.createElement('button');
+        b.className = 'repaso-item';
+        b.textContent = r.pregunta;
+        b.title = 'Cargar esta pregunta en la consulta';
+        b.onclick = () => usarRepaso(r.pregunta);
+        lista.appendChild(b);
+      });
+      if (vencidos.length > 3) {
+        const m = document.createElement('span');
+        m.className = 'repaso-vacio';
+        m.textContent = '+' + (vencidos.length - 3) + ' más en el plan';
+        lista.appendChild(m);
+      }
+    } catch (err) {
+      lista.textContent = 'Sin conexión al plan.';
+    }
+  }
+  function usarRepaso(texto) {
+    const caja = document.getElementById('inp');
+    if (!caja) return;
+    caja.value = texto;
+    caja.focus();
+    actualizarEstado('Repaso cargado: pulsá Investigar', false);
+  }
+  
+  async function abrirAjustes() {
+    const a = await pywebview.api.obtener_ajustes();
+    document.getElementById('aj-proveedor').value = a.proveedor;
+    document.getElementById('aj-url').value = a.base_url;
+    document.getElementById('aj-modelo').value = a.modelo_externo;
+    document.getElementById('aj-key').value = a.api_key;
+    document.getElementById('aj-presupuesto').value = a.presupuesto_diario;
+    document.getElementById('aj-puerto').value = a.puerto;
+    document.getElementById('aj-token').value = a.api_token || '';
+    document.getElementById('aj-servidor').checked = !!a.servidor;
+    document.getElementById('ajustes-modal').style.display = 'flex';
+  }
+  function cerrarAjustes() { document.getElementById('ajustes-modal').style.display = 'none'; }
+  function cambiarProveedor() {
+    const prov = document.getElementById('aj-proveedor').value;
+    const url = document.getElementById('aj-url');
+    if (prov === 'openai' && /localhost|127\.0\.0\.1/.test(url.value)) url.value = 'https://api.openai.com/v1';
+    if (prov === 'ollama' && url.value.indexOf('api.openai.com') >= 0) url.value = 'http://localhost:11434';
+  }
+  async function guardarAjustes() {
+    const datos = {
+      proveedor: document.getElementById('aj-proveedor').value,
+      base_url: document.getElementById('aj-url').value,
+      modelo_externo: document.getElementById('aj-modelo').value,
+      api_key: document.getElementById('aj-key').value,
+      api_token: document.getElementById('aj-token').value,
+      presupuesto_diario: parseInt(document.getElementById('aj-presupuesto').value),
+      puerto: parseInt(document.getElementById('aj-puerto').value),
+      servidor: document.getElementById('aj-servidor').checked
+    };
+    const r = await pywebview.api.guardar_ajustes(datos);
+    actualizarEstado(r.mensaje || 'Ajustes guardados', false);
+    actualizarAuto(r.estado);
+    cerrarAjustes();
+  }
+  async function abrirSwagger() {
+    const a = await pywebview.api.obtener_ajustes();
+    const url = 'http://127.0.0.1:' + a.puerto + '/docs';
+    await pywebview.api.abrir_url_navegador(url);
+  }
+  async function enviarFeedback(id, util, base, caja) {
+    await pywebview.api.feedback(id, util, base || '');
+    if (caja) {
+      const m = document.createElement('span');
+      m.style.fontSize = '11px'; m.style.color = '#6E6052';
+      m.textContent = util ? ' ✓ Útil' : ' ✕ Anotado para estudio';
+      caja.appendChild(m);
+    }
+  }
+
+  function limpiarParaVoz(texto) {
+    return String(texto || '')
+      .replace(/```[\s\S]*?```/g, ' bloque de codigo omitido ')
+      .replace(/`([^`]+)`/g, '$1')
+      .replace(/https?:\/\/\S+/g, '')
+      .replace(/[#*_~>|]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 2500);
+  }
+
+  async function reproducirVoz(texto) {
+    if (window.pywebview && pywebview.api) {
+      return pywebview.api.reproducir_audio(texto);
+    }
+    const limpio = limpiarParaVoz(texto);
+    if (!limpio) return false;
+    if ('speechSynthesis' in window) {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(limpio);
+      u.lang = 'es-ES';
+      speechSynthesis.speak(u);
+      return true;
+    }
+    return false;
+  }
+
+  async function detenerVoz() {
+    if (window.pywebview && pywebview.api) {
+      return pywebview.api.detener_audio();
+    }
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+    return true;
+  }
+
+  function addMsg(r, t, img = '', consultaId = null, base = '') {
+    const c = document.getElementById('chat');
+    const wrap = document.createElement('div'); wrap.className = 'msg';
+    const rem = document.createElement('div'); rem.className = 'rem'; rem.textContent = r;
+    const cuerpo = document.createElement('div'); cuerpo.className = 'msg-cuerpo';
+    cuerpo.innerHTML = renderMarkdown(t);
+    wrap.appendChild(rem); wrap.appendChild(cuerpo);
+    if (img) {
+      contadorImgs++; const id = 'img_' + contadorImgs; bancoImagenes[id] = img;
+      const caja = document.createElement('div'); caja.className = 'caja-img';
+      const im = document.createElement('img'); im.className = 'img-doc'; im.src = img; im.title = 'Ampliar';
+      im.addEventListener('click', () => abrirVisor(img));
+      const bt = document.createElement('button'); bt.className = 'btn-mini'; bt.textContent = 'Guardar Imagen (.jpg)';
+      bt.addEventListener('click', () => descargarImagen(id));
+      caja.appendChild(im); caja.appendChild(bt); wrap.appendChild(caja);
+    }
+    const acciones = document.createElement('div'); acciones.className = 'fb-fila';
+    if (r !== 'VOS') {
+      const btnAudio = document.createElement('button');
+      btnAudio.className = 'btn-audio';
+      btnAudio.innerHTML = '🔊 Escuchar';
+      btnAudio.onclick = async () => {
+        if (btnAudio.dataset.reproduciendo === '1') {
+          await detenerVoz();
+          btnAudio.innerHTML = '🔊 Escuchar';
+          btnAudio.classList.remove('activo');
+          btnAudio.dataset.reproduciendo = '0';
+        } else {
+          document.querySelectorAll('.btn-audio').forEach(b => {
+            b.innerHTML = '🔊 Escuchar';
+            b.classList.remove('activo');
+            b.dataset.reproduciendo = '0';
+          });
+          await reproducirVoz(t);
+          btnAudio.innerHTML = '⏹ Detener audio';
+          btnAudio.classList.add('activo');
+          btnAudio.dataset.reproduciendo = '1';
+        }
+      };
+      acciones.appendChild(btnAudio);
+    }
+    if (consultaId) {
+      const si = document.createElement('button'); si.className = 'btn-mini'; si.textContent = 'Útil';
+      const no = document.createElement('button'); no.className = 'btn-mini'; no.textContent = 'No útil';
+      si.addEventListener('click', () => enviarFeedback(consultaId, true, base, acciones));
+      no.addEventListener('click', () => enviarFeedback(consultaId, false, base, acciones));
+      acciones.appendChild(si); acciones.appendChild(no);
+    }
+    if (acciones.children.length > 0) wrap.appendChild(acciones);
+    renderizarDiagramas(wrap);
+    renderizarGraficos(wrap);
+    c.appendChild(wrap); c.scrollTop = c.scrollHeight;
+  }
+
+  async function cargarHistorial() {
+    const c = document.getElementById('chat');
+    c.innerHTML = '';
+    const msgs = await pywebview.api.obtener_historial_chat();
+    if (msgs && msgs.length) {
+      msgs.forEach(m => {
+        addMsg(m.remitente, m.texto, m.imagen || '', m.consulta_id, '');
+      });
+    }
+  }
+
+  async function limpiarChatUI() {
+    await pywebview.api.limpiar_historial_chat();
+    document.getElementById('chat').innerHTML = '';
+    actualizarEstado('Historial de chat limpiado', false);
+  }
+
+  async function selEsp(k) {
+    areaActiva = k;
+    document.querySelectorAll('.btn-esp').forEach(b => b.classList.remove('activo'));
+    document.getElementById('esp-' + k).classList.add('activo');
+    const i = await pywebview.api.cambiar_especialista(k);
+    document.getElementById('db-lbl').innerText = 'Archivo: ' + i.db;
+    const sembrar = document.getElementById('btn-sembrar');
+    if (sembrar) sembrar.textContent = k === 'idiomas' ? 'Sembrar idiomas' : (k === 'electronica' ? 'Sembrar electronica' : (k === 'musica' ? 'Sembrar musica' : (k === 'combinada' ? 'Sembrar puentes' : 'Sembrar base')));
+    cargarTemas();
+    bibStats();
+    await cargarHistorial();
+    cargarRepasoHoy();
+  }
+
+  const FOCO_IDIOMA = {
+    panorama: 'Dame un panorama: familia, escritura, fonética clave, gramática esencial, dificultad para hispanohablantes y un ejemplo.',
+    gramatica: 'Explicá la gramática esencial: género, artículos, casos si tiene, orden de la oración, verbos y errores típicos de hispanohablantes, con ejemplos.',
+    pronunciacion: 'Explicá escritura y pronunciación para hispanohablantes: alfabeto, sonidos difíciles, transliteración y cinco ejemplos.',
+    frases: 'Dame diez frases útiles con traducción, transliteración si hace falta y una nota de registro.',
+    falsos: 'Listá falsos amigos y errores típicos de hispanohablantes, con ejemplos y corrección.',
+    comparar: 'Compará este idioma con el español: familia, género, orden, verbos, fonética y qué resulta más fácil y más difícil.',
+    estudio: 'Armá un plan de estudio de ocho semanas desde cero, 20 minutos diarios, con recursos gratuitos y práctica oral.'
+  };
+  function abrirIdioma() { document.getElementById('idioma-modal').style.display = 'flex'; }
+  function cerrarIdioma() { document.getElementById('idioma-modal').style.display = 'none'; }
+  let idiEj = null;
+  let idiCorrectas = 0;
+  let idiHechas = 0;
+  async function nuevoEjercicioIdioma() {
+    const idioma = document.getElementById('idi-idio').value;
+    const nivel = document.getElementById('idi-nivel').value;
+    const enf = document.getElementById('idi-ejercicio');
+    const fb = document.getElementById('idi-feedback');
+    const inp = document.getElementById('idi-respuesta');
+    try {
+      const r = await pywebview.api.idiomas_ejercicios(idioma, nivel, 1);
+      if (!r || !r.ok) {
+        idiEj = null;
+        enf.textContent = '';
+        fb.textContent = (r && r.error) || 'No hay ejercicios disponibles.';
+        return;
+      }
+      idiEj = r.ejercicios[0];
+      enf.textContent = idiEj.enunciado;
+      fb.textContent = '';
+      fb.style.color = '';
+      inp.value = '';
+      inp.disabled = false;
+      document.getElementById('idi-corregir-btn').disabled = false;
+      inp.focus();
+    } catch (e) {
+      idiEj = null;
+      fb.textContent = 'Abrí la app de escritorio para practicar con corrección.';
+    }
+  }
+  async function corregirIdioma() {
+    if (!idiEj) return;
+    const idioma = document.getElementById('idi-idio').value;
+    const inp = document.getElementById('idi-respuesta');
+    const fb = document.getElementById('idi-feedback');
+    const resp = inp.value.trim();
+    if (!resp) return;
+    try {
+      const r = await pywebview.api.idioma_corregir(idioma, idiEj.id, resp);
+      if (!r || !r.ok) { fb.textContent = (r && r.error) || 'No se pudo corregir.'; return; }
+      idiHechas++;
+      if (r.correcto) idiCorrectas++;
+      fb.textContent = (r.correcto ? 'Correcto. ' : 'Incorrecto. Respuesta: ' + r.correcta + '. ') + r.explicacion;
+      fb.style.color = r.correcto ? '#2E7D32' : '#B3261E';
+      inp.disabled = true;
+      document.getElementById('idi-corregir-btn').disabled = true;
+      document.getElementById('idi-puntaje').textContent = 'Puntaje: ' + idiCorrectas + ' correctas de ' + idiHechas;
+    } catch (e) {
+      fb.textContent = 'Sin conexión: no se pudo corregir.';
+    }
+  }
+  const SIN_VOZ = { 'guaraní': 'El guaraní no tiene voz instalada en Windows: usá la guía fonética. No se lee con voz española para no confundir la pronunciación.' };
+  function filaFrase(f, idioma) {
+    const d = document.createElement('div');
+    d.style.cssText = 'border:1px solid #E3D8C3; border-radius:10px; padding:8px 10px; margin:6px 0; background:#FFFDF7';
+    const t = document.createElement('div');
+    t.style.fontWeight = '700';
+    t.textContent = f.texto;
+    const fon = document.createElement('div');
+    fon.className = 'idi-ayuda';
+    fon.textContent = 'Fonética: ' + f.fonetica;
+    const tr = document.createElement('div');
+    tr.className = 'idi-ayuda';
+    tr.textContent = f.traduccion;
+    d.appendChild(t); d.appendChild(fon); d.appendChild(tr);
+    if (!SIN_VOZ[idioma]) {
+      const fila = document.createElement('div');
+      fila.className = 'mus-fila';
+      const b1 = document.createElement('button');
+      b1.className = 'btn-bib';
+      b1.textContent = 'Escuchar';
+      b1.onclick = () => hablarFrase(f.texto, idioma, false);
+      const b2 = document.createElement('button');
+      b2.className = 'btn-bib';
+      b2.textContent = 'Despacio';
+      b2.onclick = () => hablarFrase(f.texto, idioma, true);
+      fila.appendChild(b1); fila.appendChild(b2);
+      d.appendChild(fila);
+    }
+    return d;
+  }
+  async function cargarFrasesIdioma() {
+    const idioma = document.getElementById('idi-idio').value;
+    const cont = document.getElementById('idi-frases');
+    const aviso = document.getElementById('idi-voz-aviso');
+    cont.innerHTML = '';
+    aviso.textContent = '';
+    try {
+      const r = await pywebview.api.idiomas_frases(idioma);
+      if (!r || !r.ok) { aviso.textContent = (r && r.error) || 'No hay frases para este idioma.'; return; }
+      r.frases.forEach(f => cont.appendChild(filaFrase(f, idioma)));
+      if (SIN_VOZ[idioma]) aviso.textContent = SIN_VOZ[idioma];
+    } catch (e) {
+      aviso.textContent = 'Abrí la app de escritorio para escuchar las frases.';
+    }
+  }
+  async function hablarFrase(texto, idioma, lento) {
+    const aviso = document.getElementById('idi-voz-aviso');
+    try {
+      const r = await pywebview.api.idiomas_hablar(texto, idioma, lento);
+      if (!r || !r.ok) { aviso.textContent = 'No se pudo reproducir el audio.'; return; }
+      aviso.textContent = r.coincide ? ('Voz: ' + r.voz) : ('Voz de ' + idioma + ' no instalada; se lee con ' + r.voz + '. La guía fonética ayuda a la pronunciación.');
+    } catch (e) {
+      aviso.textContent = 'Sin conexión con el programa: no se puede reproducir el audio.';
+    }
+  }
+
+  // --- Practica musical: metronomo y entrenamiento auditivo ---
+  let musCtx = null;
+  let musSonido = false;
+  const musMetro = { activo: false, bpm: 60, div: 1, acento: true, t0: 0, pulsos: 0, tiempos: [], timer: null };
+  let musRondaActual = null;
+  let musAciertos = 0, musIntentos = 0, musRespondida = false;
+  const MUS_INTERVALOS = [["2m", 1], ["2M", 2], ["3m", 3], ["3M", 4], ["4J", 5], ["5J", 7], ["6m", 8], ["6M", 9], ["7m", 10], ["7M", 11], ["8J", 12]];
+  const MUS_ACORDES = { "Mayor": [0, 4, 7], "menor": [0, 3, 7], "disminuido": [0, 3, 6], "aumentado": [0, 4, 8] };
+
+  function abrirMusica() {
+    document.getElementById('mus-sonido').checked = false;
+    musCambiarSonido(false);
+    document.getElementById('musica-modal').style.display = 'flex';
+  }
+  function cerrarMusica() {
+    musDetenerMetro();
+    document.getElementById('musica-modal').style.display = 'none';
+  }
+  function musCambiarSonido(v) {
+    musSonido = !!v;
+    if (musSonido) {
+      contextoMusical();
+    } else if (musCtx) {
+      try { musCtx.close(); } catch (e) {}
+      musCtx = null;
+    }
+  }
+  function contextoMusical() {
+    if (!musSonido) return null;
+    if (!musCtx || musCtx.state === 'closed') {
+      const C = window.AudioContext || window.webkitAudioContext;
+      musCtx = C ? new C() : null;
+    }
+    if (musCtx && musCtx.state === 'suspended') musCtx.resume();
+    return musCtx;
+  }
+  function musTono(freq, retardo, dur, vol) {
+    const ctx = contextoMusical();
+    if (!ctx) return;
+    const t = ctx.currentTime + retardo;
+    const osc = ctx.createOscillator();
+    const gan = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = freq;
+    gan.gain.setValueAtTime(0.0001, t);
+    gan.gain.linearRampToValueAtTime(vol, t + 0.008);
+    gan.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(gan).connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + dur + 0.03);
+  }
+  function musNota(midi) {
+    return ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'][((midi % 12) + 12) % 12] + (Math.floor(midi / 12) - 1);
+  }
+  function musFrecuencia(midi) { return 440 * Math.pow(2, (midi - 69) / 12); }
+  function musAzar(n) { return Math.floor(Math.random() * n); }
+  function musMezclar(a) {
+    const c = a.slice();
+    for (let i = c.length - 1; i > 0; i--) { const j = musAzar(i + 1); [c[i], c[j]] = [c[j], c[i]]; }
+    return c;
+  }
+  function musAlternarMetro() {
+    if (musMetro.activo) musDetenerMetro(); else musIniciarMetro();
+  }
+  function musAplicarBpm() {
+    const bpm = Math.max(30, Math.min(240, parseInt(document.getElementById('mus-bpm').value, 10) || 60));
+    document.getElementById('mus-bpm').value = bpm;
+    musMetro.bpm = bpm;
+    musMetro.div = Math.max(1, parseInt(document.getElementById('mus-div').value, 10) || 1);
+    musMetro.acento = document.getElementById('mus-acento').checked;
+    if (musMetro.activo) { musIniciarMetro(); } else { musPintarDatos(); }
+  }
+  function musIniciarMetro() {
+    musDetenerMetro(true);
+    musMetro.activo = true;
+    musMetro.pulsos = 0;
+    musMetro.tiempos = [];
+    musMetro.t0 = performance.now();
+    document.getElementById('mus-btn-metro').textContent = 'Detener';
+    const paso = () => {
+      if (!musMetro.activo) return;
+      const intervalo = 60000 / (musMetro.bpm * musMetro.div);
+      const objetivo = musMetro.t0 + musMetro.pulsos * intervalo;
+      const espera = objetivo - performance.now();
+      if (espera < -30) { musMetro.t0 = performance.now() - musMetro.pulsos * intervalo; }
+      if (espera > 2) { musMetro.timer = setTimeout(paso, Math.min(espera - 1, 20)); return; }
+      musPulso(objetivo - musMetro.t0);
+      musMetro.timer = setTimeout(paso, 2);
+    };
+    paso();
+  }
+  function musPulso(tRel) {
+    const div = musMetro.div;
+    const esTiempo = musMetro.pulsos % div === 0;
+    const esAcento = musMetro.acento && esTiempo && musMetro.pulsos % (div * 4) === 0;
+    musMetro.pulsos += 1;
+    musMetro.tiempos.push(Math.round(tRel));
+    if (musMetro.tiempos.length > 4000) musMetro.tiempos.shift();
+    const punto = document.getElementById('mus-pulso');
+    if (punto) {
+      punto.classList.remove('hit', 'acento');
+      void punto.offsetWidth;
+      if (esAcento) punto.classList.add('acento');
+      punto.classList.add('hit');
+    }
+    if (esAcento) musTono(1318.5, 0, 0.06, 0.4);
+    else if (esTiempo) musTono(880, 0, 0.05, 0.3);
+    else musTono(660, 0, 0.04, 0.18);
+    musPintarDatos();
+  }
+  function musPintarDatos() {
+    const el = document.getElementById('mus-metro-datos');
+    if (!el) return;
+    const intervalos = musMetro.tiempos.length;
+    const medida = intervalos >= 3
+      ? ((musMetro.pulsos - 1) / ((musMetro.tiempos[intervalos - 1] - musMetro.tiempos[0]) / 1000)) * 60 / musMetro.div
+      : 0;
+    el.textContent = (musMetro.activo ? 'Sonando' : 'Detenido') + ' · ' + musMetro.bpm + ' BPM · división ' + musMetro.div
+      + ' · pulsos: ' + musMetro.pulsos + (medida ? ' · medido: ' + medida.toFixed(1) + ' BPM' : '');
+  }
+  function musDetenerMetro(silencio) {
+    musMetro.activo = false;
+    if (musMetro.timer) { clearTimeout(musMetro.timer); musMetro.timer = null; }
+    const btn = document.getElementById('mus-btn-metro');
+    if (btn) btn.textContent = 'Iniciar';
+    if (!silencio) musPintarDatos();
+  }
+  function musNuevaRonda() {
+    const tipo = document.getElementById('mus-tipo').value;
+    musRespondida = false;
+    if (tipo === 'acordes') {
+      const nombres = Object.keys(MUS_ACORDES);
+      const nombre = nombres[musAzar(nombres.length)];
+      const raiz = 48 + musAzar(13);
+      musRondaActual = { tipo: tipo, raiz: raiz, semis: MUS_ACORDES[nombre], correcta: nombre };
+      document.getElementById('mus-pregunta').textContent = '¿Qué acorde suena? (raíz ' + musNota(raiz) + ')';
+      musPintarOpciones(nombres);
+    } else {
+      const par = MUS_INTERVALOS[musAzar(MUS_INTERVALOS.length)];
+      const raiz = 48 + musAzar(13);
+      musRondaActual = { tipo: tipo, raiz: raiz, semis: [0, par[1]], correcta: par[0] };
+      document.getElementById('mus-pregunta').textContent = '¿Qué intervalo suena? (nota grave ' + musNota(raiz) + ')';
+      musPintarOpciones(MUS_INTERVALOS.map(p => p[0]));
+    }
+    document.getElementById('mus-feedback').textContent = musSonido ? 'Escucha y elige una opción.' : 'Sonido apagado: marca Sonido para escuchar. La corrección funciona igual.';
+    if (musSonido) musEscuchar();
+  }
+  function musPintarOpciones(lista) {
+    const cont = document.getElementById('mus-opciones');
+    cont.innerHTML = '';
+    musMezclar(lista).forEach(op => {
+      const b = document.createElement('button');
+      b.textContent = op;
+      b.onclick = () => musResponder(op, b);
+      cont.appendChild(b);
+    });
+  }
+  function musEscuchar() {
+    if (!musRondaActual) { musNuevaRonda(); return; }
+    if (!musSonido) {
+      document.getElementById('mus-feedback').textContent = 'Activa Sonido (arriba) para escuchar la ronda.';
+      return;
+    }
+    const r = musRondaActual;
+    if (r.tipo === 'acordes') {
+      r.semis.forEach(s => musTono(musFrecuencia(r.raiz + s), 0, 1.1, 0.24));
+    } else {
+      musTono(musFrecuencia(r.raiz), 0, 0.5, 0.3);
+      musTono(musFrecuencia(r.raiz + r.semis[1]), 0.55, 0.5, 0.3);
+    }
+  }
+  function musResponder(op, boton) {
+    if (!musRondaActual || musRespondida) return;
+    musRespondida = true;
+    musIntentos += 1;
+    const bien = op === musRondaActual.correcta;
+    if (bien) musAciertos += 1;
+    document.querySelectorAll('#mus-opciones button').forEach(b => {
+      b.disabled = true;
+      if (b.textContent === musRondaActual.correcta) b.classList.add('bien');
+    });
+    if (!bien && boton) boton.classList.add('mal');
+    const r = musRondaActual;
+    const detalle = r.tipo === 'acordes'
+      ? 'Acorde ' + r.correcta + ': ' + r.semis.map(s => musNota(r.raiz + s)).join('-')
+      : 'Intervalo ' + r.correcta + ': ' + musNota(r.raiz) + ' → ' + musNota(r.raiz + r.semis[1]);
+    document.getElementById('mus-feedback').textContent = (bien ? 'Bien. ' : 'No: era ' + r.correcta + '. ') + detalle;
+    document.getElementById('mus-puntaje').textContent = 'Aciertos: ' + musAciertos + ' / ' + musIntentos;
+    if (musIntentos % 10 === 0) {
+      document.getElementById('mus-pregunta').textContent += ' · Ronda de 10: ' + musAciertos + ' aciertos de ' + musIntentos + ' (reinicia para otra serie).';
+    }
+  }
+  function musReiniciarSalon() {
+    musAciertos = 0; musIntentos = 0; musRespondida = false; musRondaActual = null;
+    document.getElementById('mus-puntaje').textContent = 'Aciertos: 0 / 0';
+    document.getElementById('mus-opciones').innerHTML = '';
+    document.getElementById('mus-pregunta').textContent = 'Pulsa Nueva ronda para empezar.';
+    document.getElementById('mus-feedback').textContent = '';
+  }
+  window.__musicaInterno = () => ({
+    correcta: musRondaActual ? musRondaActual.correcta : '',
+    tipo: musRondaActual ? musRondaActual.tipo : '',
+    aciertos: musAciertos, intentos: musIntentos, respondida: musRespondida
+  });
+  window.__metroDatos = () => ({ activo: musMetro.activo, bpm: musMetro.bpm, div: musMetro.div, pulsos: musMetro.pulsos, tiempos: musMetro.tiempos.slice(-300) });
+
+  // --- Perfil del alumno por area ---
+  let perfilVersion = 0;
+  function abrirPerfil() {
+    document.getElementById('perfil-modal').style.display = 'flex';
+    const activo = document.querySelector('.btn-esp.activo');
+    if (activo) {
+      const area = activo.id.replace('esp-', '');
+      if (document.querySelector('#perf-area option[value="' + area + '"]')) document.getElementById('perf-area').value = area;
+    }
+    cargarPerfil();
+  }
+  function cerrarPerfil() { document.getElementById('perfil-modal').style.display = 'none'; }
+  function abrirCodigo() { document.getElementById('codigo-modal').style.display = 'flex'; }
+  function cerrarCodigo() { document.getElementById('codigo-modal').style.display = 'none'; }
+  async function ejecutarCodigo() {
+    const codigo = document.getElementById('cod-codigo').value;
+    const estado = document.getElementById('cod-estado');
+    const salida = document.getElementById('cod-salida');
+    const btn = document.getElementById('cod-btn');
+    btn.disabled = true;
+    estado.textContent = 'Ejecutando...';
+    estado.style.color = '';
+    salida.textContent = '';
+    try {
+      const r = await pywebview.api.ejecutar_codigo(codigo);
+      const texto = (r.salida || '') + (!r.ok && r.error ? ((r.salida ? '\n' : '') + r.error) : '');
+      salida.textContent = texto || '(sin salida)';
+      if (r.ok) {
+        estado.textContent = 'OK · ' + r.tiempo + ' s';
+        estado.style.color = '#2E7D32';
+      } else {
+        estado.textContent = 'Detenido (' + (r.motivo || 'error') + ') · ' + r.tiempo + ' s';
+        estado.style.color = '#B3261E';
+      }
+    } catch (e) {
+      estado.textContent = 'Sin conexión con el programa.';
+    } finally {
+      btn.disabled = false;
+    }
+  }
+  const CALC_TIPOS = {
+    led: { campos: [
+      { k: 'vs', t: 'Vs (V)', v: '5' },
+      { k: 'vf', t: 'Vf (V)', v: '2' },
+      { k: 'r', t: 'R (ohm)', v: '220' }] },
+    rizado: { campos: [
+      { k: 'corriente', t: 'Corriente de carga (mA)', v: '500', f: 0.001 },
+      { k: 'capacitancia', t: 'Capacitancia (uF)', v: '1000', f: 0.000001 },
+      { k: 'frecuencia', t: 'Frecuencia de línea (Hz)', v: '50' }], onda: true },
+    zener: { campos: [
+      { k: 'vin', t: 'Vin (V)', v: '12' },
+      { k: 'vz', t: 'Vz (V)', v: '5.1' },
+      { k: 'iz', t: 'Iz (mA)', v: '5', f: 0.001 },
+      { k: 'il', t: 'IL (mA)', v: '20', f: 0.001 }] },
+    divisor: { campos: [
+      { k: 'vin', t: 'Vin (V)', v: '12' },
+      { k: 'r1', t: 'R1 (kOhm)', v: '10', f: 1000 },
+      { k: 'r2', t: 'R2 (kOhm)', v: '4.7', f: 1000 }] },
+    tau: { campos: [
+      { k: 'r', t: 'R (kOhm)', v: '10', f: 1000 },
+      { k: 'c', t: 'C (uF)', v: '100', f: 0.000001 }] },
+    lm317: { campos: [
+      { k: 'r1', t: 'R1 (ohm)', v: '240' },
+      { k: 'r2', t: 'R2 (ohm)', v: '1000' }] }
+  };
+  function abrirCalculadora() {
+    document.getElementById('calc-modal').style.display = 'flex';
+    calcRenderCampos();
+  }
+  function cerrarCalculadora() { document.getElementById('calc-modal').style.display = 'none'; }
+  function calcRenderCampos() {
+    const tipo = document.getElementById('calc-tipo').value;
+    const def = CALC_TIPOS[tipo];
+    const cont = document.getElementById('calc-campos');
+    cont.innerHTML = '';
+    document.getElementById('calc-formula').textContent = '';
+    document.getElementById('calc-resultado').innerHTML = '';
+    document.getElementById('calc-estado').textContent = '';
+    const grid = document.createElement('div');
+    grid.className = 'ajustes-grid';
+    def.campos.forEach(c => {
+      const lab = document.createElement('label');
+      lab.textContent = c.t;
+      const inp = document.createElement('input');
+      inp.type = 'number';
+      inp.step = 'any';
+      inp.value = c.v;
+      inp.id = 'calc-f-' + c.k;
+      inp.style.padding = '8px 10px';
+      inp.style.border = '1px solid #E3D8C3';
+      inp.style.borderRadius = '10px';
+      inp.style.fontFamily = 'inherit';
+      lab.appendChild(inp);
+      grid.appendChild(lab);
+    });
+    if (def.onda) {
+      const lab = document.createElement('label');
+      lab.textContent = 'Rectificación';
+      const sel = document.createElement('select');
+      sel.id = 'calc-f-onda';
+      [['completa', 'Onda completa'], ['media', 'Media onda']].forEach(([v, t]) => {
+        const o = document.createElement('option');
+        o.value = v;
+        o.textContent = t;
+        sel.appendChild(o);
+      });
+      lab.appendChild(sel);
+      grid.appendChild(lab);
+    }
+    cont.appendChild(grid);
+  }
+  async function calcCalcular() {
+    const tipo = document.getElementById('calc-tipo').value;
+    const def = CALC_TIPOS[tipo];
+    const estado = document.getElementById('calc-estado');
+    const datos = {};
+    def.campos.forEach(c => {
+      const v = parseFloat(document.getElementById('calc-f-' + c.k).value);
+      datos[c.k] = isNaN(v) ? null : v * (c.f || 1);
+    });
+    const ondaSel = document.getElementById('calc-f-onda');
+    if (ondaSel) datos.onda = ondaSel.value;
+    estado.textContent = 'Calculando...';
+    estado.style.color = '';
+    try {
+      const r = await pywebview.api.electronica_calcular(tipo, datos);
+      const res = document.getElementById('calc-resultado');
+      const form = document.getElementById('calc-formula');
+      res.innerHTML = '';
+      if (!r || !r.ok) {
+        estado.textContent = (r && r.error) || 'No se pudo calcular.';
+        estado.style.color = '#B3261E';
+        form.textContent = '';
+        return;
+      }
+      estado.textContent = 'Listo';
+      estado.style.color = '#2E7D32';
+      form.textContent = r.formula || '';
+      r.resultados.forEach(x => {
+        const d = document.createElement('div');
+        d.style.cssText = 'display:flex; justify-content:space-between; border-bottom:1px dashed #E3D8C3; padding:4px 0';
+        const a = document.createElement('span');
+        a.textContent = x.nombre;
+        const b = document.createElement('strong');
+        b.textContent = x.texto;
+        d.appendChild(a);
+        d.appendChild(b);
+        res.appendChild(d);
+      });
+    } catch (e) {
+      estado.textContent = 'Sin conexión: no se pudo calcular.';
+      estado.style.color = '#B3261E';
+    }
+  }
+  async function cargarPerfil() {
+    const area = document.getElementById('perf-area').value;
+    const estado = document.getElementById('perf-estado');
+    try {
+      const p = await pywebview.api.obtener_perfil_alumno(area);
+      perfilVersion = p.version || 0;
+      document.getElementById('perf-nivel').value = p.nivel || 'principiante';
+      document.getElementById('perf-objetivo').value = p.objetivo || '';
+      document.getElementById('perf-temas').value = (p.temas || []).join('\n');
+      document.getElementById('perf-errores').value = (p.errores || []).join('\n');
+      estado.textContent = p.version ? ('Guardado: ' + p.actualizado + ' · versión ' + p.version) : 'Sin guardar todavía para ' + area + '.';
+    } catch (e) {
+      estado.textContent = 'Sin conexión con el programa: abrí la app de escritorio para leer y guardar el perfil.';
+    }
+    cargarPlan();
+  }
+  function filaRepaso(r, vencido) {
+    const d = document.createElement('div');
+    d.style.cssText = 'display:flex; gap:8px; align-items:center; margin:4px 0';
+    const s = document.createElement('span');
+    s.style.flex = '1';
+    s.textContent = (vencido ? '[hoy] ' : '') + r.pregunta + ' · ' + r.vencimiento;
+    const b = document.createElement('button');
+    b.className = 'btn-bib';
+    b.textContent = 'Hecho';
+    b.onclick = () => marcarRepaso(r.id);
+    d.appendChild(s); d.appendChild(b);
+    return d;
+  }
+  async function cargarPlan() {
+    const area = document.getElementById('perf-area').value;
+    const lista = document.getElementById('perf-repasos');
+    const barra = document.getElementById('perf-progreso-barra');
+    const texto = document.getElementById('perf-progreso-texto');
+    try {
+      const e = await pywebview.api.estudio_estado(area);
+      texto.textContent = e.lecciones_semana + ' / ' + e.meta + ' lecciones esta semana';
+      barra.style.width = e.porcentaje + '%';
+      const evalSpan = document.getElementById('perf-eval-puntaje');
+      if (evalSpan) {
+        evalSpan.textContent = e.evaluacion ? (e.evaluacion.puntaje + '% · ' + e.evaluacion.fecha) : 'Sin evaluaciones.';
+      }
+      lista.innerHTML = '';
+      if (e.vencidos.length) {
+        const t = document.createElement('div');
+        t.innerHTML = '<strong>Repasos para hoy:</strong>';
+        lista.appendChild(t);
+        e.vencidos.forEach(r => lista.appendChild(filaRepaso(r, true)));
+      }
+      if (e.proximos.length) {
+        const t = document.createElement('div');
+        t.innerHTML = '<strong>Próximos repasos:</strong>';
+        lista.appendChild(t);
+        e.proximos.forEach(r => lista.appendChild(filaRepaso(r, false)));
+      }
+      if (!e.vencidos.length && !e.proximos.length) {
+        lista.textContent = 'Sin repasos agendados. Completá una lección para agendar 2 días, 1 semana y 1 mes.';
+      }
+    } catch (err) {
+      texto.textContent = 'sin conexión';
+      lista.textContent = 'Abrí la app de escritorio para ver el plan.';
+    }
+  }
+  async function marcarRepaso(id) {
+    try {
+      await pywebview.api.estudio_marcar(id, document.getElementById('perf-area').value);
+      await cargarPlan();
+      cargarRepasoHoy();
+    } catch (e) {}
+  }
+  async function completarLeccion() {
+    const area = document.getElementById('perf-area').value;
+    const input = document.getElementById('perf-leccion');
+    const tema = input.value.trim();
+    if (!tema) { document.getElementById('perf-repasos').textContent = 'Escribí el tema completado.'; return; }
+    try {
+      const r = await pywebview.api.estudio_completar(area, tema);
+      if (r && r.ok) {
+        input.value = '';
+        await cargarPerfil();
+        cargarRepasoHoy();
+      }
+    } catch (e) {
+      document.getElementById('perf-repasos').textContent = 'Sin conexión: no se pudo agendar.';
+    }
+  }
+  async function empezarEvaluacion() {
+    const area = document.getElementById('perf-area').value;
+    const caja = document.getElementById('perf-eval-caja');
+    try {
+      const d = await pywebview.api.evaluacion_preguntas(area, 4);
+      caja.innerHTML = '';
+      if (!d || !d.preguntas || !d.preguntas.length) {
+        caja.textContent = 'No hay preguntas preparadas para esta área.';
+        return;
+      }
+      d.preguntas.forEach((q, i) => {
+        const b = document.createElement('div');
+        b.style.cssText = 'margin:8px 0; padding:8px 10px; border:1px solid #E3D8C3; border-radius:8px; background:#FFFDF7';
+        const t = document.createElement('div');
+        t.textContent = (i + 1) + '. ' + q.pregunta;
+        t.style.fontWeight = 'bold';
+        t.style.marginBottom = '4px';
+        b.appendChild(t);
+        q.opciones.forEach((op, j) => {
+          const l = document.createElement('label');
+          l.style.cssText = 'display:block; margin:2px 0; cursor:pointer';
+          const r = document.createElement('input');
+          r.type = 'radio';
+          r.name = 'eval-' + q.id;
+          r.value = j;
+          l.appendChild(r);
+          l.appendChild(document.createTextNode(' ' + op));
+          b.appendChild(l);
+        });
+        caja.appendChild(b);
+      });
+      const enviar = document.createElement('button');
+      enviar.className = 'btn menta';
+      enviar.style.marginTop = '6px';
+      enviar.textContent = 'Corregir evaluación';
+      enviar.onclick = corregirEvaluacion;
+      caja.appendChild(enviar);
+    } catch (e) {
+      caja.textContent = 'Sin conexión con el programa: abrí la app de escritorio.';
+    }
+  }
+  async function corregirEvaluacion() {
+    const area = document.getElementById('perf-area').value;
+    const caja = document.getElementById('perf-eval-caja');
+    const respuestas = [];
+    caja.querySelectorAll('input[type=radio]:checked').forEach(r => {
+      respuestas.push({ id: r.name.replace('eval-', ''), opcion: parseInt(r.value, 10) });
+    });
+    if (!respuestas.length) {
+      caja.textContent = 'Elegí al menos una opción antes de corregir.';
+      return;
+    }
+    try {
+      const r = await pywebview.api.evaluacion_corregir(area, respuestas);
+      if (!r || !r.ok) {
+        caja.textContent = (r && r.error) || 'No se pudo corregir la evaluación.';
+        return;
+      }
+      caja.innerHTML = '';
+      const cab = document.createElement('div');
+      cab.innerHTML = '<strong>Puntaje: ' + r.puntaje + '% (' + r.aciertos + '/' + r.total + ')</strong>';
+      caja.appendChild(cab);
+      r.detalle.forEach(d => {
+        const p = document.createElement('div');
+        p.style.cssText = 'margin:4px 0; color:' + (d.ok ? '#2E7D32' : '#B3261E');
+        p.textContent = (d.ok ? 'Bien: ' : 'Mal: ') + d.pregunta + ' → ' + d.correcta + '. ' + d.explicacion;
+        caja.appendChild(p);
+      });
+      await cargarPerfil();
+    } catch (e) {
+      caja.textContent = 'Sin conexión: no se pudo corregir la evaluación.';
+    }
+  }
+  async function guardarPerfil(forzar) {
+    const area = document.getElementById('perf-area').value;
+    const estado = document.getElementById('perf-estado');
+    const datos = {
+      nivel: document.getElementById('perf-nivel').value,
+      objetivo: document.getElementById('perf-objetivo').value,
+      temas: document.getElementById('perf-temas').value.split('\n').map(t => t.trim()).filter(Boolean),
+      errores: document.getElementById('perf-errores').value.split('\n').map(t => t.trim()).filter(Boolean)
+    };
+    try {
+      const r = await pywebview.api.guardar_perfil_alumno(area, datos, perfilVersion, !!forzar);
+      if (r && r.conflicto) {
+        const actual = r.actual || {};
+        if (confirm('El perfil cambió en otra pantalla (versión ' + actual.version + ', ' + (actual.actualizado || 'sin fecha') + '). ¿Reemplazarlo con lo que ves ahora?')) {
+          return guardarPerfil(true);
+        }
+        estado.textContent = 'No se guardó. Recargá para ver la versión actual.';
+        return;
+      }
+      perfilVersion = r.perfil.version;
+      estado.textContent = 'Guardado: ' + r.perfil.actualizado + ' · versión ' + r.perfil.version;
+    } catch (e) {
+      estado.textContent = 'No se pudo guardar (sin conexión).';
+    }
+  }
+
+
+  function construirConsultaIdioma(idioma, nivel, foco) {
+    const texto = FOCO_IDIOMA[foco] || FOCO_IDIOMA.panorama;
+    return 'Idioma: ' + idioma + ' (nivel ' + nivel + '). ' + texto + ' Usá la biblioteca de idiomas como fuente principal e ignorá los fragmentos de otros idiomas.';
+  }
+  async function consultarIdioma() {
+    const idioma = document.getElementById('idi-idio').value;
+    const nivel = document.getElementById('idi-nivel').value;
+    const foco = document.getElementById('idi-foco').value;
+    cerrarIdioma();
+    await selEsp('idiomas');
+    document.getElementById('inp').value = construirConsultaIdioma(idioma, nivel, foco);
+    await enviar('consultar', idioma);
+  }
+  async function cargarTemas() {
+    const ts = await pywebview.api.obtener_temas();
+    const l = document.getElementById('lista'); l.innerHTML = '';
+    ts.forEach(t => {
+      const d = document.createElement('div'); d.className = 'item';
+      d.textContent = (t.imagen ? '[IMG] ' : '') + '#' + t.id + ' · ' + t.tema;
+      d.onclick = () => addMsg('MEMORIA', t.tema + ':\n' + t.resumen, t.imagen || '');
+      l.appendChild(d);
+    });
+  }
+  async function enviar(m, idioma) {
+    const i = document.getElementById('inp');
+    const q = i.value.trim();
+    if (!q) return;
+    i.value = '';
+    addMsg('VOS', q);
+    mostrarBotonStop(true);
+    actualizarEstado('Iniciando consulta...', true);
+    const sel = document.getElementById('sel-formato');
+    await pywebview.api.iniciar_proceso(m, q, idioma || '', sel ? sel.value : 'auto');
+  }
+  function recibirRespuesta(r) {
+    finalizarStream(r);
+  }
+  async function cargarDB() {
+    const i = await pywebview.api.importar_db();
+    if (i.db) {
+      document.getElementById('db-lbl').innerText = 'Archivo: ' + i.db;
+      cargarTemas();
+      addMsg('SISTEMA', 'Base cargada: ' + i.db);
+    }
+  }
+  async function exportarDB() { const m = await pywebview.api.exportar_db(); if (m) addMsg('SISTEMA', m); }
+  async function bibStats() { actualizarBib(await pywebview.api.bib_estadisticas()); }
+  function actualizarBib(s) { if (s) document.getElementById('bib-stats').textContent = s.documentos + ' docs · ' + s.fragmentos + ' frags · ' + s.mb + ' MB'; }
+  async function bibArchivos() { await pywebview.api.bib_importar_archivos(); }
+  async function bibCarpeta() { await pywebview.api.bib_importar_carpeta(); }
+  async function bibSembrar() { const ok = await pywebview.api.bib_sembrar(); if (ok) actualizarEstado('Sembrando documentacion oficial...', true); }
+  async function bibUrl() { const i = document.getElementById('inp-url'); const u = i.value.trim(); if (!u) return; i.value = ''; const m = await pywebview.api.bib_agregar_url(u); if (m) actualizarEstado(m, true); }
+  async function abrirDocs() {
+    const ds = await pywebview.api.bib_listar();
+    const l = document.getElementById('docs-list'); l.innerHTML = '';
+    if (!ds.length) { const p = document.createElement('div'); p.className = 'doc-row'; p.textContent = 'Sin documentos. Importa archivos o usa Sembrar base.'; l.appendChild(p); }
+    ds.forEach(d => {
+      const fila = document.createElement('div'); fila.className = 'doc-row';
+      const g = document.createElement('div'); g.className = 'grow';
+      const b = document.createElement('b'); b.textContent = d.titulo || '(sin titulo)';
+      const s = document.createElement('span'); s.textContent = (d.base ? d.base + ' · ' : '') + (d.tipo || '') + ' · ' + d.fragmentos + ' frags · ' + Math.round((d.caracteres || 0) / 1024) + ' KB · ' + (d.origen || '');
+      g.appendChild(b); g.appendChild(s);
+      const del = document.createElement('button'); del.className = 'btn-del'; del.textContent = 'Borrar';
+      del.addEventListener('click', async () => { await pywebview.api.bib_eliminar(d.id, d.base || ''); abrirDocs(); bibStats(); });
+      fila.appendChild(g); fila.appendChild(del); l.appendChild(fila);
+    });
+    document.getElementById('docs-modal').style.display = 'flex';
+  }
+  function cerrarDocs() { document.getElementById('docs-modal').style.display = 'none'; }
+  // ===== EDITOR DE ESTILO DINÁMICO =====
+  async function abrirEstilo() {
+    try {
+      const e = await pywebview.api.obtener_estilo_personalizado();
+      document.getElementById('inp-estilo-instruccion').value = e.instruccion || '';
+      document.getElementById('inp-estilo-css').value = e.css || '';
+      document.getElementById('estilo-modal').style.display = 'flex';
+    } catch (err) {
+      actualizarEstado('Error al cargar estilo: ' + err, false);
+    }
+  }
+  function cerrarEstilo() { document.getElementById('estilo-modal').style.display = 'none'; }
+  async function procesarEstilo() {
+    const instruccion = document.getElementById('inp-estilo-instruccion').value;
+    if (!instruccion || instruccion.trim().length < 3) {
+      return actualizarEstado('Escribe una instrucción de estilo primero', false);
+    }
+    actualizarEstado('Generando CSS con IA...', true);
+    const r = await pywebview.api.procesar_instruccion_estilo(instruccion);
+    if (r.ok) {
+      document.getElementById('inp-estilo-css').value = r.css;
+      actualizarEstado(r.mensaje, false);
+    } else {
+      actualizarEstado('Error IA: ' + r.mensaje, false);
+    }
+  }
+  async function aplicarEstiloDirecto() {
+    const css = document.getElementById('inp-estilo-css').value;
+    if (!css || css.trim().length < 3) {
+      return actualizarEstado('No hay CSS para aplicar', false);
+    }
+    const r = await pywebview.api.aplicar_estilo_dinamico(css);
+    actualizarEstado(r.mensaje, false);
+    if (r.ok) cerrarEstilo();
+  }
+  async function restaurarEstilo() {
+    await pywebview.api.restaurar_estilo_defecto();
+    document.getElementById('inp-estilo-css').value = '';
+    document.getElementById('inp-estilo-instruccion').value = '';
+    actualizarEstado('Estilo restaurado por defecto', false);
+    cerrarEstilo();
+  }
+  function aplicarEstiloPersonalizado(css) {
+    let existing = document.getElementById('estilo-personalizado-dinamico');
+    if (existing) existing.remove();
+    const style = document.createElement('style');
+    style.id = 'estilo-personalizado-dinamico';
+    style.textContent = css;
+    document.head.appendChild(style);
+  }
+  function restaurarEstiloDefecto() {
+    const existing = document.getElementById('estilo-personalizado-dinamico');
+    if (existing) existing.remove();
+  }
+</script>
+  <div id="estilo-modal" onclick="if(event.target===this)cerrarEstilo()">
+    <div class="panel docs-card" style="max-width: 700px;">
+      <div class="docs-head"><h2>🎨 Editor de Estilo</h2><button class="btn-bib" onclick="cerrarEstilo()">Cerrar</button></div>
+      <div style="padding: 15px;">
+        <label style="font-size:11px; font-weight:800; color:#5C5044; margin-bottom:6px; display:block;">Instrucción de estilo (lenguaje natural o CSS):</label>
+        <textarea id="inp-estilo-instruccion" rows="4" placeholder="Ej: Pon los botones azul menta, el fondo más claro y el texto más grande"></textarea>
+        <div style="margin-top:10px; display:flex; gap:8px;">
+          <button class="btn menta" style="flex:1" onclick="procesarEstilo()">✨ Generar CSS desde instrucción</button>
+          <button class="btn celeste" style="flex:1" onclick="aplicarEstiloDirecto()">🎯 Aplicar CSS directo</button>
+          <button class="btn rojo" style="flex:0.5" onclick="restaurarEstilo()">↩ Restaurar</button>
+        </div>
+        <div style="margin-top:10px;">
+          <label style="font-size:11px; font-weight:800; color:#5C5044; margin-bottom:6px; display:block;">CSS generado (editable):</label>
+          <textarea id="inp-estilo-css" rows="6" placeholder="El CSS se generará aquí..."></textarea>
+        </div>
+        <div style="margin-top:10px; color:#6E6052; font-size:10px;">
+          💡 El estilo se guarda automáticamente y se aplica a toda la interfaz.
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

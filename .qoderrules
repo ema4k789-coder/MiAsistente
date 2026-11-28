@@ -1,0 +1,5 @@
+REGLA ESTRICTA DE CONSUMO DE CREDITOS (NIVEL: EQUILIBRADO):
+1. Realiza como MAXIMO 2 busqueda(s) web.
+2. Redacta una sintesis tecnica en espanol de maximo 250 palabras.
+3. Ejecuta: python alimentar_db.py <area> "<tema>" "<resumen>" (areas: idiomas, electronica, programacion, musica).
+4. No modifiques otros archivos. Detenete apenas confirme OK.
